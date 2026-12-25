@@ -26,7 +26,9 @@
 - 已對齊 R030（分模式更新＋離線下載）、R034（分段加粗說明）、R037（`from=webApps`）、R042（純文字署名＋說明底部連結）、R053（分享按鈕）、Beta 標記規範。
 
 ## 共用 webApps.html 與 GitHub 公開 webApps 目錄各自的登記及驗收狀態
-- 待發布後補齊實際結果。
+- **Local 清單（`catalog.local` / `webApps.html`）**：已透過 `catalog.mjs --add snap-polish "截圖美化打碼"` 登記並 `--refresh` 刷新。
+- **公開目錄 `webApps`**：已收錄為第 41 項（`app40` / `summary40`，分類 `writingTools`，標記 `data-version-file data-beta`，含 18 語系名稱與摘要、搜尋關鍵字與中英 SEO 介紹頁 `about/snap-polish/` & `about/zh-tw/snap-polish/`）；commit `9549f79`、`webApps` 發布版本 `v106`（`1d2d8292fc329151bdb8a7fe50bd71ab86857ffe`），36/36 測試 PASS。
+- **待補**：`sitemap-sync` 與對 `https://peterkuo.github.io/snap-polish/` 的本機 HTTP GET 驗證因目前網路環境 DNS 將 `*.github.io` 解析到異常 IP（`202.39.62.156`）暫時逾時，列為 `pending`；GitHub Pages 後端部署狀態已確認為 `built` / `success`。
 
 ## 本機預覽、測試、建置及發布指令
 ```powershell
@@ -37,8 +39,8 @@ node tools/preview.mjs
 ```
 
 ## GitHub 儲存庫、分支、Pages 來源、正式網址
-- 儲存庫：`https://github.com/peterkuo/snap-polish`（Public，分支 `main`，Pages 來源 `main` 根目錄）
-- 正式網址：`https://peterkuo.github.io/snap-polish/`
+- 儲存庫：`https://github.com/peterkuo/snap-polish`（Public，分支 `main`，Pages 來源 `main` 根目錄，首發 commit `2f4f61ac76711eea04c1e6663aaa3b9b807d67e5`）
+- 正式網址：`https://peterkuo.github.io/snap-polish/`（Pages deployment `8832954408`：`status: built`, `state: success`, `https_enforced: true`）
 
 ## 如何查核線上版本與本機待發布內容
 - 正式站 `version.js` 應回傳 `const RELEASE = 'v001';`，頁首顯示 `v001 · Beta by TaiOne`。
