@@ -26,9 +26,9 @@
 - 已對齊 R030（分模式更新＋離線下載）、R034（分段加粗說明）、R037（`from=webApps`）、R042（純文字署名＋說明底部連結）、R053（分享按鈕）、Beta 標記規範。
 
 ## 共用 webApps.html 與 GitHub 公開 webApps 目錄各自的登記及驗收狀態
-- **Local 清單（`catalog.local` / `webApps.html`）**：已登記；`v002` 發布後執行刷新核對。
-- **公開目錄 `webApps`**：首發 `v001` 已收錄為第 41 項（`app40` / `summary40`，分類 `writingTools`，標記 `data-version-file data-beta`，`webApps` `v106` / `1d2d829`）；`v002` 版號同步狀態將於本次推送與排隊 `webApps` 鎖結果更新（若逾時則標註待同步）。
-- **待補**：`sitemap-sync` 與對 `https://peterkuo.github.io/snap-polish/` 的本機 HTTP GET 驗證先前因本機 DNS 將 `*.github.io` 解析異常逾時，若仍逾時請以 GitHub API 部署狀態核實。
+- **Local 清單（`catalog.local` / `webApps.html`）**：已於 `v002` 推送後執行 `node tools/catalog.mjs --refresh` 完成刷新。
+- **公開目錄 `webApps`（待同步）**：首發 `v001` 已收錄為第 41 項（`app40` / `summary40`，分類 `writingTools`，標記 `data-version-file data-beta`，`webApps` `v106` / `1d2d829`）；本次 `v002` 同步因 `webApps` 公開目錄鎖排隊逾時（其他專案並行持有／等待中）且本機 DNS 將 `*.github.io` 解析到異常 IP（`202.39.62.156`）暫時標註**待同步**，待鎖空閒且 DNS 恢復後於 `webapp-kit` 執行 `node tools/publish-app.mjs snap-polish --sync` 補齊。
+- **待補**：`sitemap-sync` 與對 `https://peterkuo.github.io/snap-polish/` 的本機 HTTP GET 驗證同樣受本機 DNS 解析異常（`202.39.62.156`）影響逾時，列為 `pending`；GitHub Pages 後端部署狀態已確認為 `built` / `success`。
 
 ## 本機預覽、測試、建置及發布指令
 ```powershell
@@ -39,8 +39,8 @@ node tools/preview.mjs
 ```
 
 ## GitHub 儲存庫、分支、Pages 來源、正式網址
-- 儲存庫：`https://github.com/peterkuo/snap-polish`（Public，分支 `main`，Pages 來源 `main` 根目錄；`v001` 封存來源 `2e9f989c385aa30317dc8dd3e929d994382f5b34`）
-- 正式網址：`https://peterkuo.github.io/snap-polish/`
+- 儲存庫：`https://github.com/peterkuo/snap-polish`（Public，分支 `main`，Pages 來源 `main` 根目錄；`v001` 封存來源 `2e9f989c385aa30317dc8dd3e929d994382f5b34`；`v002` 交付 commit `a5ef1c3285fff98de437d43e52969e651aa36969`）
+- 正式網址：`https://peterkuo.github.io/snap-polish/`（Pages build `1501891187`：`status: built`；deployment `8834161936`：`sha: a5ef1c3285fff98de437d43e52969e651aa36969`, `state: success`）
 
 ## 如何查核線上版本與本機待發布內容
 - 正式站 `version.js` 應回傳 `const RELEASE = 'v002';`，頁首顯示 `v002 · Beta by TaiOne`。
