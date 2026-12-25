@@ -31,7 +31,7 @@ export function fixedHTML(html, version, license) {
   if (!/^v\d{3,}$/.test(version) || !html.includes("const RELEASE = '" + version + "';") ||
     !html.includes('<head>') || !html.includes('</body>') ||
     !license.trim() || !html.includes(license.trim().replaceAll('&', '&amp;').replaceAll('<', '&lt;')) ||
-    /(?:href|src)\s*=|serviceWorker|goatcounter|\bfetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket/i.test(sanitized))
+    /(?:href|src)\s*=|serviceWorker|goatcounter|\bfetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket/i.test(String(sanitized).replace(/<a id="feedback" href="https:\/\/peterkuo\.github\.io\/webApps\/feedback\/\?[^"]*" target="_blank" rel="noopener noreferrer" data-text="feedback">[^<]*<\/a>/g, '')))
     throw Error('Review offline content and license before archiving ' + version);
 
   const key = 'archive:snap-polish:' + version + ':';
