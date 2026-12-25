@@ -133,25 +133,40 @@ html, body {
   border: 1px solid var(--border-subtle);
   border-radius: 11px;
   min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.toolbar-capsule::-webkit-scrollbar {
+  display: none;
 }
 
 .tool-btn {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   min-height: 36px;
-  padding: 5px 9px;
+  padding: 5px 8px;
   border-radius: 8px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--text-secondary);
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 500;
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease;
   white-space: nowrap;
   touch-action: manipulation;
+  flex-shrink: 0;
+}
+
+.tool-icon-btn {
+  min-width: 34px;
+  padding: 5px 6px;
+  justify-content: center;
+  font-size: 13.5px;
 }
 
 .tool-btn:hover:not(:disabled) {
@@ -949,13 +964,13 @@ pre {
 }
 
 /* Responsive Breakpoints */
-@media (max-width: 1480px) {
+@media (max-width: 1580px) {
   .brand-tag, .exif-badge, .tool-btn kbd {
     display: none;
   }
 }
 
-@media (max-width: 1180px) {
+@media (max-width: 1260px) {
   .topbar {
     flex-wrap: wrap;
     row-gap: 8px;
@@ -973,6 +988,7 @@ pre {
     width: 100%;
     justify-content: center;
     overflow-x: auto;
+    scrollbar-width: none;
   }
   #mainCanvas {
     max-height: calc(100vh - 196px);
@@ -1016,8 +1032,9 @@ pre {
   }
   .toolbar-capsule {
     order: 8;
-    flex: 1 1 10rem;
-    width: auto;
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: 100%;
     overflow-x: auto;
     justify-content: flex-start;
   }

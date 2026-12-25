@@ -52,24 +52,35 @@
           <span data-ui="toolBlur">Blur</span>
           <kbd>2</kbd>
         </button>
+        <button type="button" class="tool-btn" data-tool="solid" id="toolSolid" aria-pressed="false">
+          <span aria-hidden="true">■</span>
+          <span data-ui="toolSolid">Blackout</span>
+          <kbd>3</kbd>
+        </button>
         <button type="button" class="tool-btn" data-tool="box" id="toolBox" aria-pressed="false">
           <span aria-hidden="true">▭</span>
           <span data-ui="toolBox">Box</span>
-          <kbd>3</kbd>
+          <kbd>4</kbd>
+        </button>
+        <button type="button" class="tool-btn" data-tool="arrow" id="toolArrow" aria-pressed="false">
+          <span aria-hidden="true">↗</span>
+          <span data-ui="toolArrow">Arrow</span>
+          <kbd>5</kbd>
         </button>
         <button type="button" class="tool-btn" data-tool="step" id="toolStep" aria-pressed="false">
           <span aria-hidden="true">①</span>
           <span data-ui="toolStep">Step</span>
-          <kbd>4</kbd>
+          <kbd>6</kbd>
         </button>
         <span class="tool-divider" aria-hidden="true"></span>
-        <button type="button" class="tool-btn" id="btnUndo" disabled title="Ctrl+Z">
+        <button type="button" class="tool-btn tool-icon-btn" id="btnUndo" disabled aria-label="Undo" title="Undo (Ctrl+Z)">
           <span aria-hidden="true">↩</span>
-          <span data-ui="undo">Undo</span>
         </button>
-        <button type="button" class="tool-btn" id="btnClearOps" disabled>
+        <button type="button" class="tool-btn tool-icon-btn" id="btnRedo" disabled aria-label="Redo" title="Redo (Ctrl+Y)">
+          <span aria-hidden="true">↪</span>
+        </button>
+        <button type="button" class="tool-btn tool-icon-btn" id="btnClearOps" disabled aria-label="Clear" title="Clear">
           <span aria-hidden="true">✕</span>
-          <span data-ui="clearOps">Clear</span>
         </button>
       </nav>
 

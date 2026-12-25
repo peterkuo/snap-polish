@@ -2,15 +2,15 @@
 
 **Live app:** https://peterkuo.github.io/snap-polish/  
 **Directory:** https://peterkuo.github.io/webApps/  
-**Status:** `v001 · Beta`
+**Status:** `v002 · Beta`
 
 A zero-server, instant screenshot beautifier and irreversible redaction workstation built for phones, tablets, and desktops. Paste (`Ctrl+V` / `⌘V`), drag & drop, or import a screenshot to overwrite sensitive pixels destructively, add spotlight callouts, frame it with curated gradients and an optional macOS window bar, and export a clean PNG with EXIF/GPS metadata stripped automatically.
 
 ## Features
 
 - **Ready in 3 seconds:** Opens with a realistic built-in SaaS demo screenshot (all fictional placeholder data) so you can immediately drag to redact and export.
-- **Irreversible pixel-level redaction:** Mosaic (`1`) uses block-averaged `getImageData`/`putImageData` pixel overwrites; Blur (`2`) uses multi-pass downsample/upsample resampling (no CSS filters or reversible overlays).
-- **Spotlight annotations:** Red callout boxes (`3`), auto-incrementing ① ② ③ step badges (`4`), Undo (`Ctrl+Z` / `⌘Z`, including recovery right after Clear).
+- **Irreversible pixel-level redaction:** Mosaic (`1`) uses block-averaged `getImageData`/`putImageData` pixel overwrites; Blur (`2`) uses multi-pass downsample/upsample resampling; Solid Blackout (`3`) permanently overwrites with pure `#000000` (leaks zero shape or text length). Zero CSS filters or reversible overlays.
+- **Spotlight annotations & full history:** Red callout boxes (`4`), spotlight arrows (`5`), auto-incrementing ① ② ③ step badges (`6`), plus full Undo (`Ctrl+Z` / `⌘Z`) and Redo (`Ctrl+Y` / `Ctrl+Shift+Z` / `⌘Shift+Z`) snapshot history (including recovery right after Clear).
 - **One-click polish:** 8 curated backgrounds (including true alpha transparency), padding, corner radius, shadow depth, and editable macOS window title bar. Preferences persist locally via `localStorage` (images are never stored).
 - **Automatic EXIF/GPS stripping:** Every imported, dropped, or pasted image is redrawn onto a clean Canvas locally before export.
 - **Instant export & sharing:** `Ctrl+C` / `⌘C` copies PNG straight to clipboard (with automatic download fallback when Clipboard API is restricted), Export PNG downloads cleanly via `toBlob`, and Share sends the redacted PNG via Web Share API when supported.
@@ -18,7 +18,7 @@ A zero-server, instant screenshot beautifier and irreversible redaction workstat
 
 ## Languages & Beta Note
 
-`v001 · Beta` ships with full **English** and **Traditional Chinese (Taiwan)** UI, plus all 18 `webapp-kit` help/update locales and 18 localized directory names in `tools/directory-names.json`. Remaining UI strings will be localized before leaving Beta.
+`v002 · Beta` ships with full **18-language UI**, all 18 `webapp-kit` help/update locales, localized gradient names, and 18 directory names in `tools/directory-names.json`. The `Beta` tag remains until physical mobile verification (iPhone Safari / Android Chrome clipboard image write, Web Share API file sharing, top safe-area inset, and touch drag feel) is completed.
 
 ## Platforms & Add to Home Screen
 

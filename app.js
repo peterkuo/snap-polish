@@ -6,14 +6,14 @@ const PREFS_KEY = 'snap-polish.prefs';
 const PUBLIC_URL = 'https://peterkuo.github.io/snap-polish/';
 
 const GRADIENTS = [
-  { id: 'aura', 'zh-TW': '蘋果極光', en: 'Apple Aura', stops: ['#4F46E5', '#EC4899', '#F59E0B'], angle: 135 },
-  { id: 'indigo', 'zh-TW': '深海靛紫', en: 'Midnight Indigo', stops: ['#0F172A', '#312E81', '#4F46E5'], angle: 135 },
-  { id: 'sunset', 'zh-TW': '夕陽暖橘', en: 'Sunset Glow', stops: ['#F97316', '#EC4899', '#8B5CF6'], angle: 135 },
-  { id: 'mint', 'zh-TW': '翡翠極光', en: 'Aurora Mint', stops: ['#059669', '#06B6D4', '#3B82F6'], angle: 135 },
-  { id: 'rose', 'zh-TW': '玫瑰石英', en: 'Rose Quartz', stops: ['#E11D48', '#FB7185', '#FBBF24'], angle: 135 },
-  { id: 'carbon', 'zh-TW': '太空灰階', en: 'Space Carbon', stops: ['#1E293B', '#334155', '#0F172A'], angle: 135 },
-  { id: 'white', 'zh-TW': '極簡純白', en: 'Pure White', stops: ['#F8FAFC', '#E2E8F0'], angle: 180 },
-  { id: 'transparent', 'zh-TW': '透明背景', en: 'Transparent', stops: null, angle: 0 }
+  { id: 'aura', stops: ['#4F46E5', '#EC4899', '#F59E0B'], angle: 135 },
+  { id: 'indigo', stops: ['#0F172A', '#312E81', '#4F46E5'], angle: 135 },
+  { id: 'sunset', stops: ['#F97316', '#EC4899', '#8B5CF6'], angle: 135 },
+  { id: 'mint', stops: ['#059669', '#06B6D4', '#3B82F6'], angle: 135 },
+  { id: 'rose', stops: ['#E11D48', '#FB7185', '#FBBF24'], angle: 135 },
+  { id: 'carbon', stops: ['#1E293B', '#334155', '#0F172A'], angle: 135 },
+  { id: 'white', stops: ['#F8FAFC', '#E2E8F0'], angle: 180 },
+  { id: 'transparent', stops: null, angle: 0 }
 ];
 
 const DEFAULT_PREFS = {
@@ -94,6 +94,7 @@ verBy.textContent = ' by TaiOne';
 versionEl.append(verNum, verBeta, verBy);
 
 const prefs = loadPrefs();
+const MAX_HISTORY = 60;
 const state = {
   tool: 'mosaic',
   gradientId: prefs.gradientId,
@@ -104,13 +105,24 @@ const state = {
   macosFrame: prefs.macosFrame,
   windowTitle: prefs.windowTitle,
   ops: [],
-  lastClearedOps: null,
+  undoStack: [],
+  redoStack: [],
   hasCustomImage: false,
   isDrawing: false,
   dragStart: null,
   dragCurrent: null,
   layout: { imgX: 0, imgY: 0, imgW: 0, imgH: 0, titleBarH: 38 }
 };
+
+function cloneOps(list) {
+  return list.map(op => ({ ...op }));
+}
+
+function pushUndoSnapshot() {
+  state.undoStack.push(cloneOps(state.ops));
+  if (state.undoStack.length > MAX_HISTORY) state.undoStack.shift();
+  state.redoStack = [];
+}
 
 function canSafelyReload() {
   return state.ops.length === 0 && !state.hasCustomImage;
@@ -134,6 +146,7 @@ const toggleMacos = el('toggleMacos');
 const switchMacos = el('switchMacos');
 const windowTitleInput = el('windowTitleInput');
 const btnUndo = el('btnUndo');
+const btnRedo = el('btnRedo');
 const btnClearOps = el('btnClearOps');
 const btnUpload = el('btnUpload');
 const fileInput = el('fileInput');
@@ -521,6 +534,76 @@ function applyPixelBlur(ctx, x, y, w, h, strength) {
   ctx.restore();
 }
 
+// Irreversible solid pure-black overwrite (leaks zero text shape, length, or color).
+function applyPixelSolid(ctx, x, y, w, h) {
+  const rx = Math.max(0, Math.floor(x));
+  const ry = Math.max(0, Math.floor(y));
+  const rw = Math.min(ctx.canvas.width - rx, Math.ceil(w));
+  const rh = Math.min(ctx.canvas.height - ry, Math.ceil(h));
+  if (rw <= 0 || rh <= 0) return;
+  ctx.save();
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(rx, ry, rw, rh);
+  ctx.restore();
+}
+
+// High-contrast spotlight arrow callout (coordinates normalized to source image).
+function drawArrow(ctx, x1, y1, x2, y2, isPreview = false) {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const len = Math.hypot(dx, dy);
+  if (len < 4) return;
+  const angle = Math.atan2(dy, dx);
+  const headLen = Math.min(26, Math.max(15, len * 0.28));
+  const headAngle = Math.PI / 6.2;
+  const tipX = x2;
+  const tipY = y2;
+  const leftX = tipX - headLen * Math.cos(angle - headAngle);
+  const leftY = tipY - headLen * Math.sin(angle - headAngle);
+  const rightX = tipX - headLen * Math.cos(angle + headAngle);
+  const rightY = tipY - headLen * Math.sin(angle + headAngle);
+  const shaftEndX = tipX - (headLen * 0.65) * Math.cos(angle);
+  const shaftEndY = tipY - (headLen * 0.65) * Math.sin(angle);
+
+  ctx.save();
+  if (isPreview) {
+    ctx.globalAlpha = 0.85;
+  } else {
+    ctx.shadowColor = 'rgba(244, 63, 94, 0.52)';
+    ctx.shadowBlur = 12;
+    ctx.shadowOffsetY = 2;
+  }
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#FFFFFF';
+  ctx.lineWidth = 7.5;
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(shaftEndX, shaftEndY);
+  ctx.stroke();
+
+  ctx.strokeStyle = '#F43F5E';
+  ctx.lineWidth = 4.2;
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(shaftEndX, shaftEndY);
+  ctx.stroke();
+
+  ctx.fillStyle = '#F43F5E';
+  ctx.strokeStyle = '#FFFFFF';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(tipX, tipY);
+  ctx.lineTo(leftX, leftY);
+  ctx.lineTo(rightX, rightY);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
 function render(options = { forExport: false }) {
   const imgW = sourceCanvas.width;
   const imgH = sourceCanvas.height;
@@ -571,6 +654,7 @@ function render(options = { forExport: false }) {
   for (const op of state.ops) {
     if (op.type === 'mosaic') applyPixelMosaic(workCtx, op.x, op.y, op.w, op.h, op.strength);
     else if (op.type === 'blur') applyPixelBlur(workCtx, op.x, op.y, op.w, op.h, op.strength);
+    else if (op.type === 'solid') applyPixelSolid(workCtx, op.x, op.y, op.w, op.h);
   }
 
   // 3. Card shadow
@@ -654,6 +738,8 @@ function render(options = { forExport: false }) {
       roundRectPath(ctx, op.x, op.y, op.w, op.h, 6);
       ctx.stroke();
       ctx.restore();
+    } else if (op.type === 'arrow') {
+      drawArrow(ctx, op.x1, op.y1, op.x2, op.y2, false);
     } else if (op.type === 'step') {
       ctx.save();
       ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
@@ -680,26 +766,37 @@ function render(options = { forExport: false }) {
     }
   }
 
-  // 6. Live drag rectangle
+  // 6. Live drag preview
   if (!options.forExport && state.isDrawing && state.dragStart && state.dragCurrent) {
-    const x = Math.min(state.dragStart.x, state.dragCurrent.x);
-    const y = Math.min(state.dragStart.y, state.dragCurrent.y);
-    const w = Math.abs(state.dragCurrent.x - state.dragStart.x);
-    const h = Math.abs(state.dragCurrent.y - state.dragStart.y);
     ctx.save();
-    if (state.tool === 'box') {
-      ctx.strokeStyle = '#F43F5E';
-      ctx.lineWidth = 3;
-      ctx.setLineDash([6, 4]);
-      roundRectPath(ctx, x, y, w, h, 6);
-      ctx.stroke();
+    if (state.tool === 'arrow') {
+      drawArrow(ctx, state.dragStart.x, state.dragStart.y, state.dragCurrent.x, state.dragCurrent.y, true);
     } else {
-      ctx.fillStyle = 'rgba(99, 102, 241, 0.22)';
-      ctx.strokeStyle = '#818CF8';
-      ctx.lineWidth = 2;
-      ctx.setLineDash([6, 4]);
-      ctx.fillRect(x, y, w, h);
-      ctx.strokeRect(x, y, w, h);
+      const x = Math.min(state.dragStart.x, state.dragCurrent.x);
+      const y = Math.min(state.dragStart.y, state.dragCurrent.y);
+      const w = Math.abs(state.dragCurrent.x - state.dragStart.x);
+      const h = Math.abs(state.dragCurrent.y - state.dragStart.y);
+      if (state.tool === 'box') {
+        ctx.strokeStyle = '#F43F5E';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([6, 4]);
+        roundRectPath(ctx, x, y, w, h, 6);
+        ctx.stroke();
+      } else if (state.tool === 'solid') {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.88)';
+        ctx.strokeStyle = '#F8FAFC';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 4]);
+        ctx.fillRect(x, y, w, h);
+        ctx.strokeRect(x, y, w, h);
+      } else {
+        ctx.fillStyle = 'rgba(99, 102, 241, 0.22)';
+        ctx.strokeStyle = '#818CF8';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 4]);
+        ctx.fillRect(x, y, w, h);
+        ctx.strokeRect(x, y, w, h);
+      }
     }
     ctx.restore();
   }
@@ -711,12 +808,13 @@ function render(options = { forExport: false }) {
 
 function updateStats(w, h) {
   const ui = getUi();
-  const redacts = state.ops.filter(o => o.type === 'mosaic' || o.type === 'blur').length;
-  const marks = state.ops.filter(o => o.type === 'box' || o.type === 'step').length;
+  const redacts = state.ops.filter(o => o.type === 'mosaic' || o.type === 'blur' || o.type === 'solid').length;
+  const marks = state.ops.filter(o => o.type === 'box' || o.type === 'arrow' || o.type === 'step').length;
   statRedacts.textContent = `${ui.statRedacts}: ${redacts}`;
   statMarks.textContent = `${ui.statMarks}: ${marks}`;
   statSize.textContent = `${w}×${h}`;
-  btnUndo.disabled = state.ops.length === 0 && !state.lastClearedOps;
+  btnUndo.disabled = state.undoStack.length === 0;
+  btnRedo.disabled = state.redoStack.length === 0;
   btnClearOps.disabled = state.ops.length === 0;
 }
 
@@ -740,9 +838,9 @@ mainCanvas.addEventListener('pointerdown', e => {
   if (!pt.inside) return;
 
   if (state.tool === 'step') {
+    pushUndoSnapshot();
     const nextNum = state.ops.filter(o => o.type === 'step').length + 1;
     state.ops.push({ type: 'step', x: pt.x, y: pt.y, stepNum: nextNum });
-    state.lastClearedOps = null;
     render();
     return;
   }
@@ -763,16 +861,25 @@ mainCanvas.addEventListener('pointermove', e => {
 
 function finishDrag() {
   if (!state.isDrawing) return;
-  const x = Math.min(state.dragStart.x, state.dragCurrent.x);
-  const y = Math.min(state.dragStart.y, state.dragCurrent.y);
-  const w = Math.abs(state.dragCurrent.x - state.dragStart.x);
-  const h = Math.abs(state.dragCurrent.y - state.dragStart.y);
+  const start = state.dragStart;
+  const end = state.dragCurrent;
   state.isDrawing = false;
   state.dragStart = null;
   state.dragCurrent = null;
-  if (w >= 6 && h >= 6) {
-    state.ops.push({ type: state.tool, x, y, w, h, strength: state.strength });
-    state.lastClearedOps = null;
+  if (state.tool === 'arrow') {
+    if (Math.hypot(end.x - start.x, end.y - start.y) >= 10) {
+      pushUndoSnapshot();
+      state.ops.push({ type: 'arrow', x1: start.x, y1: start.y, x2: end.x, y2: end.y });
+    }
+  } else {
+    const x = Math.min(start.x, end.x);
+    const y = Math.min(start.y, end.y);
+    const w = Math.abs(end.x - start.x);
+    const h = Math.abs(end.y - start.y);
+    if (w >= 6 && h >= 6) {
+      pushUndoSnapshot();
+      state.ops.push({ type: state.tool, x, y, w, h, strength: state.strength });
+    }
   }
   render();
 }
@@ -798,7 +905,8 @@ function loadImageFromBlob(blob) {
     sourceCtx.drawImage(img, 0, 0, w, h);
     URL.revokeObjectURL(url);
     state.ops = [];
-    state.lastClearedOps = null;
+    state.undoStack = [];
+    state.redoStack = [];
     state.hasCustomImage = true;
     render();
     showToast(getUi().toastLoaded);
@@ -954,7 +1062,14 @@ function selectTool(toolName) {
 
 function updateToolHint() {
   const ui = getUi();
-  const map = { mosaic: ui.hintMosaic, blur: ui.hintBlur, box: ui.hintBox, step: ui.hintStep };
+  const map = {
+    mosaic: ui.hintMosaic,
+    blur: ui.hintBlur,
+    solid: ui.hintSolid,
+    box: ui.hintBox,
+    arrow: ui.hintArrow,
+    step: ui.hintStep
+  };
   toolHintText.textContent = map[state.tool];
 }
 
@@ -963,23 +1078,27 @@ document.querySelectorAll('.tool-btn[data-tool]').forEach(btn => {
 });
 
 function performUndo() {
-  if (state.ops.length > 0) {
-    state.ops.pop();
-    renumberSteps();
-    render();
-  } else if (state.lastClearedOps) {
-    state.ops = state.lastClearedOps;
-    state.lastClearedOps = null;
-    renumberSteps();
-    render();
-  }
+  if (state.undoStack.length === 0) return;
+  state.redoStack.push(cloneOps(state.ops));
+  state.ops = state.undoStack.pop();
+  renumberSteps();
+  render();
+}
+
+function performRedo() {
+  if (state.redoStack.length === 0) return;
+  state.undoStack.push(cloneOps(state.ops));
+  state.ops = state.redoStack.pop();
+  renumberSteps();
+  render();
 }
 
 btnUndo.addEventListener('click', performUndo);
+btnRedo.addEventListener('click', performRedo);
 
 btnClearOps.addEventListener('click', () => {
   if (state.ops.length > 0) {
-    state.lastClearedOps = state.ops.slice();
+    pushUndoSnapshot();
     state.ops = [];
     render();
     showToast(getUi().toastCleared);
@@ -989,21 +1108,23 @@ btnClearOps.addEventListener('click', () => {
 btnResetDemo.addEventListener('click', () => {
   buildDemoScreenshot();
   state.ops = [];
-  state.lastClearedOps = null;
+  state.undoStack = [];
+  state.redoStack = [];
   state.hasCustomImage = false;
   render();
   showToast(getUi().toastDemoRestored);
 });
 
 function buildSwatches() {
-  const code = currentLangCode() === 'zh-TW' ? 'zh-TW' : 'en';
+  const ui = getUi();
   gradientGrid.replaceChildren();
   GRADIENTS.forEach(g => {
+    const label = ui.gradNames[g.id] || g.id;
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'swatch' + (g.id === state.gradientId ? ' active' : '');
-    btn.title = g[code];
-    btn.setAttribute('aria-label', g[code]);
+    btn.title = label;
+    btn.setAttribute('aria-label', label);
     btn.setAttribute('aria-pressed', g.id === state.gradientId ? 'true' : 'false');
     if (g.stops) btn.style.background = `linear-gradient(${g.angle}deg, ${g.stops.join(', ')})`;
     else btn.classList.add('swatch-transparent');
@@ -1015,14 +1136,14 @@ function buildSwatches() {
       });
       btn.classList.add('active');
       btn.setAttribute('aria-pressed', 'true');
-      bgNameLabel.textContent = g[code];
+      bgNameLabel.textContent = label;
       savePrefs();
       render();
     });
     gradientGrid.appendChild(btn);
   });
   const current = GRADIENTS.find(g => g.id === state.gradientId) || GRADIENTS[0];
-  bgNameLabel.textContent = current[code];
+  bgNameLabel.textContent = ui.gradNames[current.id] || current.id;
 }
 
 function syncControlsFromState() {
@@ -1086,10 +1207,14 @@ window.addEventListener('keydown', e => {
   if (dialog.open) return;
   if (document.activeElement === windowTitleInput || document.activeElement === language) return;
   const mod = e.ctrlKey || e.metaKey;
-  if (mod && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+  const key = e.key.toLowerCase();
+  if (mod && key === 'z' && !e.shiftKey) {
     e.preventDefault();
     performUndo();
-  } else if (mod && e.key.toLowerCase() === 'c') {
+  } else if (mod && (key === 'y' || (key === 'z' && e.shiftKey))) {
+    e.preventDefault();
+    performRedo();
+  } else if (mod && key === 'c') {
     const sel = window.getSelection();
     if (!sel || sel.toString().length === 0) {
       e.preventDefault();
@@ -1098,8 +1223,10 @@ window.addEventListener('keydown', e => {
   } else if (!mod && !e.altKey) {
     if (e.key === '1') selectTool('mosaic');
     else if (e.key === '2') selectTool('blur');
-    else if (e.key === '3') selectTool('box');
-    else if (e.key === '4') selectTool('step');
+    else if (e.key === '3') selectTool('solid');
+    else if (e.key === '4') selectTool('box');
+    else if (e.key === '5') selectTool('arrow');
+    else if (e.key === '6') selectTool('step');
   }
 });
 
@@ -1132,6 +1259,12 @@ function translate() {
     const key = node.dataset.ui;
     if (ui[key]) node.textContent = ui[key];
   }
+  btnUndo.setAttribute('aria-label', ui.undo);
+  btnUndo.title = `${ui.undo} (Ctrl+Z)`;
+  btnRedo.setAttribute('aria-label', ui.redo);
+  btnRedo.title = `${ui.redo} (Ctrl+Y)`;
+  btnClearOps.setAttribute('aria-label', ui.clearOps);
+  btnClearOps.title = ui.clearOps;
   btnShare.setAttribute('aria-label', ui.share);
   btnShare.title = ui.share;
   const moreAppsLink = document.querySelector('.more-apps');
@@ -1164,6 +1297,8 @@ el('help').onclick = () => dialog.showModal();
 window.__snapPolishDebug = () => ({
   release: RELEASE,
   ops: state.ops.length,
+  undoCount: state.undoStack.length,
+  redoCount: state.redoStack.length,
   tool: state.tool,
   gradientId: state.gradientId,
   padding: state.padding,

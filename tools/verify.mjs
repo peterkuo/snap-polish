@@ -8,7 +8,7 @@ import { offlineHTML } from './offline.mjs';
 import { isAllowedPreviewFile } from './preview.mjs';
 import { validateDirectoryNames } from './directory-names.mjs';
 
-const { messages, detectLanguage } = createRequire(import.meta.url)('../locales.js');
+const { messages, uiMessages, detectLanguage } = createRequire(import.meta.url)('../locales.js');
 const read = file => readFileSync(file, 'utf8').replaceAll('\r\n', '\n');
 const R042_HREF_RE = /href="https:\/\/peterkuo\.github\.io\/webApps\/"/g;
 const SAFE_LOCAL_ASSIGN_RE = /\b(?:img\.src = url;|link\.href = (?:url|canvas\.toDataURL\('image\/png'\));)/g;
@@ -336,6 +336,31 @@ test('archive builder refuses networked, unlicensed or unsupported storage copie
   assert.throws(() => fixedHTML(html + 'fetch(url)', version, license));
   assert.throws(() => fixedHTML(html, version, ''));
   assert.throws(() => fixedHTML(html + 'localStorage.clear()', version, license));
+});
+
+test('all 18 UI locales are complete with 8 background labels and safe help HTML', () => {
+  const expectedLangs = Object.keys(messages).sort();
+  assert.deepEqual(Object.keys(uiMessages).sort(), expectedLangs);
+  const enKeys = Object.keys(uiMessages.en).sort();
+  const expectedGrads = ['aura', 'indigo', 'sunset', 'mint', 'rose', 'carbon', 'white', 'transparent'];
+  for (const lang of expectedLangs) {
+    const ui = uiMessages[lang];
+    assert.deepEqual(Object.keys(ui).sort(), enKeys, lang + ' UI keys mismatch');
+    for (const key of enKeys) {
+      if (key === 'helpHtml') {
+        assert.ok(Array.isArray(ui.helpHtml) && ui.helpHtml.length === 5, lang + ' helpHtml length');
+        for (const [heading, body] of ui.helpHtml) {
+          assert.ok(heading?.trim() && body?.trim(), lang + ' empty helpHtml entry');
+          assert.doesNotMatch(heading + body, /(?:href|src|script|on\w+)\s*=/i, lang + ' unsafe helpHtml');
+        }
+      } else if (key === 'gradNames') {
+        assert.deepEqual(Object.keys(ui.gradNames).sort(), expectedGrads.slice().sort(), lang + ' gradNames');
+        for (const g of expectedGrads) assert.ok(ui.gradNames[g]?.trim(), lang + ' grad ' + g);
+      } else {
+        assert.ok(typeof ui[key] === 'string' && ui[key].trim(), lang + ' ' + key);
+      }
+    }
+  }
 });
 
 test('preview server allows every local asset referenced by index.html and sw.js', () => {

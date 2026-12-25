@@ -9,9 +9,9 @@
 
 ## 本專案特有需求與例外
 
-- **Beta 試作標記**：`version.js` 維持嚴格格式 `const RELEASE = 'v001';`；畫面頁首版號旁顯示低調純文字 `v001 · Beta by TaiOne`（符合 R042 與 `publishing.md` Beta 規範）。
-- **Beta 語系例外**：目前介面文案優先完整支援 `en` 與 `zh-TW`（18 語系通用說明／更新欄位與 `tools/directory-names.json` 18 語系名稱已全填妥），其餘 16 語系 UI 暫時回退英文，轉正前補齊。
+- **Beta 試作標記**：`version.js` 維持嚴格格式 `const RELEASE = 'v002';`；畫面頁首版號旁顯示低調純文字 `v002 · Beta by TaiOne`（符合 R042 與 `publishing.md` Beta 規範）。18 語系 UI 已於 `v002` 全數補齊；保留 `Beta` 待實體手機完成剪貼簿圖片寫入、Web Share API、頂端安全區與觸控拖曳手感驗收後轉正。
+- **全 18 語系在地化**：`locales.js` 的 `messages` 與 `uiMessages`（含 8 組背景名稱與 5 段加粗說明）以及 `tools/directory-names.json` 均已完整支援 18 語系。
 - **R042 離線單檔連結**：`offline.html` 與 `history/` 封存檔保留唯一的官方公開目錄連結 `https://peterkuo.github.io/webApps/`（點擊另開分頁、不預載、零其他外部 `href`/`src`）；`tools/verify.mjs` 與 `tools/history.mjs` 皆採精準放行此單一連結。
 - **R053 分享按鈕歸類**：本工具為成果產出型（美化去敏截圖），主工具列提供「分享」鍵（優先用 Web Share API 分享去敏 PNG，否則分享官方網址或複製連結），「？」說明頁頂端亦提供純連結分享鍵。
-- **防還原真像素保護**：馬賽克以 `getImageData`/`putImageData` 區塊均值覆寫；模糊採雙次降採樣＋雙線性重繪（禁用 `ctx.filter` 與假遮罩層），調整排版不偏移。
+- **防還原真像素保護**：馬賽克以 `getImageData`/`putImageData` 區塊均值覆寫；模糊採雙次降採樣＋雙線性重繪；純黑實心色塊以 `#000000` 全不透明覆寫（禁用 `ctx.filter` 與假遮罩層），調整排版不偏移。
 - **文字選取例外**：僅在 `<canvas>` 元件停用文字選取與設定 `touch-action: none`，避免拖曳打碼時誤選頁面文字；頁首版號署名與其他文字皆保留自由選取。
