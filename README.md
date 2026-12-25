@@ -2,7 +2,7 @@
 
 **Live app:** https://peterkuo.github.io/snap-polish/  
 **Directory:** https://peterkuo.github.io/webApps/  
-**Status:** `v002 · Beta`
+**Status:** `v003 · Beta`
 
 A zero-server, instant screenshot beautifier and irreversible redaction workstation built for phones, tablets, and desktops. Paste (`Ctrl+V` / `⌘V`), drag & drop, or import a screenshot to overwrite sensitive pixels destructively, add spotlight callouts, frame it with curated gradients and an optional macOS window bar, and export a clean PNG with EXIF/GPS metadata stripped automatically.
 
@@ -18,7 +18,7 @@ A zero-server, instant screenshot beautifier and irreversible redaction workstat
 
 ## Languages & Beta Note
 
-`v002 · Beta` ships with full **18-language UI**, all 18 `webapp-kit` help/update locales, localized gradient names, and 18 directory names in `tools/directory-names.json`. The `Beta` tag remains until physical mobile verification (iPhone Safari / Android Chrome clipboard image write, Web Share API file sharing, top safe-area inset, and touch drag feel) is completed.
+`v003 · Beta` ships with full **18-language UI**, all 18 `webapp-kit` help/update locales, localized gradient names, 18 directory names in `tools/directory-names.json`, R2 defensive hardening (`schemaVersion`, global error recovery, WCAG AA contrast, 44px touch targets, reduced motion, `?`/`Esc` shortcuts), and GitHub Actions CI verification. The `Beta` tag remains until physical mobile verification (iPhone Safari / Android Chrome clipboard image write, Web Share API file sharing, top safe-area inset, and touch drag feel) is completed.
 
 ## Platforms & Add to Home Screen
 
@@ -48,6 +48,9 @@ node tools/prepare-preview.mjs
 
 # Run automated unit & compliance tests
 node --test tools/verify.mjs
+
+# Run browser smoke test (used by GitHub Actions CI with Playwright)
+node tools/smoke.mjs
 
 # Start local preview server
 node tools/preview.mjs

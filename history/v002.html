@@ -1,0 +1,4527 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#0F1117">
+  <meta name="description" content="SnapPolish — zero-server screenshot beautifier, irreversible pixel redaction, spotlight callouts, and automatic EXIF/GPS stripping.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SnapPolish + Redact">
+  <meta property="og:description" content="Beautify screenshots, overwrite sensitive pixels irreversibly, and strip EXIF metadata 100% locally in your browser.">
+  <meta property="og:url" content="https://peterkuo.github.io/snap-polish/">
+  <title>SnapPolish</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg-base: #0F1117;
+  --bg-stage: #0A0C10;
+  --bg-panel: rgba(22, 26, 36, 0.88);
+  --bg-panel-solid: #161A24;
+  --border-subtle: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --text-muted: #64748B;
+  --accent: #6366F1;
+  --accent-hover: #818CF8;
+  --accent-glow: rgba(99, 102, 241, 0.35);
+  --success: #10B981;
+  --success-bg: rgba(16, 185, 129, 0.12);
+  --danger: #F43F5E;
+  --top-gap: 8px;
+  --font-sans: system-ui, -apple-system, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@media (max-width: 860px) {
+  :root { --top-gap: 10px; }
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+/* Topbar */
+.topbar {
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
+  min-height: 58px;
+  background: var(--bg-panel);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  z-index: 30;
+  flex-shrink: 0;
+  flex-wrap: nowrap;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-shrink: 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 700;
+  font-size: 14.5px;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.brand-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #6366F1, #EC4899);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 12px var(--accent-glow);
+  flex-shrink: 0;
+}
+
+.brand-tag {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(99, 102, 241, 0.18);
+  color: #A5B4FC;
+  border: 1px solid rgba(99, 102, 241, 0.35);
+  letter-spacing: 0.02em;
+}
+
+.version-meta {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+  white-space: nowrap;
+  margin-inline-start: 2px;
+}
+
+.ver-beta, .ver-by {
+  color: #7D8DA6;
+  font-weight: 400;
+}
+
+/* Center Toolbar */
+.toolbar-capsule {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  background: rgba(10, 12, 16, 0.68);
+  border: 1px solid var(--border-subtle);
+  border-radius: 11px;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.toolbar-capsule::-webkit-scrollbar {
+  display: none;
+}
+
+.tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+  touch-action: manipulation;
+  flex-shrink: 0;
+}
+
+.tool-icon-btn {
+  min-width: 34px;
+  padding: 5px 6px;
+  justify-content: center;
+  font-size: 13.5px;
+}
+
+.tool-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text-primary);
+}
+
+.tool-btn.active {
+  background: var(--accent);
+  color: #ffffff;
+  box-shadow: 0 2px 10px var(--accent-glow);
+}
+
+.tool-btn:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
+}
+
+.tool-btn kbd {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  opacity: 0.7;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.tool-divider {
+  width: 1px;
+  height: 18px;
+  background: var(--border-subtle);
+  margin: 0 2px;
+  flex-shrink: 0;
+}
+
+/* Topbar Right */
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.exif-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--success-bg);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  color: #34D399;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 6px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+
+.btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: var(--border-strong);
+}
+
+.btn-icon-only {
+  width: 36px;
+  padding: 0;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #6366F1, #4F46E5);
+  border-color: rgba(129, 140, 248, 0.48);
+  color: #ffffff;
+  box-shadow: 0 4px 12px var(--accent-glow);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, #818CF8, #6366F1);
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: 150px;
+  min-height: 36px;
+  padding: 4px 8px;
+  border-radius: 9px;
+  border: 1px solid var(--border-subtle);
+  background: #1B2030;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.help-btn {
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 9px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.help-btn:hover {
+  background: rgba(255, 255, 255, 0.13);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-hover);
+  outline-offset: 2px;
+}
+
+/* Main Workspace */
+.workspace {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Stage */
+.stage-area {
+  flex: 1;
+  background-color: var(--bg-stage);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.075) 1px, transparent 1px);
+  background-size: 22px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 18px;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.stage-area.drag-over::after {
+  content: attr(data-drop-hint);
+  position: absolute;
+  inset: 14px;
+  border-radius: 16px;
+  border: 2px dashed var(--accent-hover);
+  background: rgba(99, 102, 241, 0.16);
+  backdrop-filter: blur(6px);
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  font-weight: 700;
+  color: #ffffff;
+  z-index: 25;
+  pointer-events: none;
+}
+
+.canvas-wrapper {
+  position: relative;
+  max-width: 100%;
+  max-height: calc(100% - 48px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+}
+
+#mainCanvas {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100vh - 144px);
+  max-height: calc(100dvh - 144px);
+  width: auto;
+  height: auto;
+  border-radius: 10px;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.stage-hint-bar {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(22, 26, 36, 0.82);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(10px);
+  font-size: 12px;
+  color: var(--text-secondary);
+  max-width: 100%;
+  text-align: center;
+}
+
+.link-btn {
+  background: none;
+  border: none;
+  padding: 2px 4px;
+  color: #A5B4FC;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.link-btn:hover {
+  color: #ffffff;
+}
+
+/* Right Inspector */
+.inspector {
+  width: 304px;
+  background: var(--bg-panel);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-left: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 15px 15px max(16px, env(safe-area-inset-bottom));
+  gap: 16px;
+  flex-shrink: 0;
+  z-index: 20;
+}
+
+.panel-section {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+}
+
+.section-value {
+  color: #A5B4FC;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.gradient-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.swatch {
+  height: 38px;
+  border-radius: 9px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+  touch-action: manipulation;
+}
+
+.swatch:hover {
+  transform: scale(1.05);
+}
+
+.swatch.active {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 2px var(--accent), 0 4px 10px rgba(0, 0, 0, 0.4);
+}
+
+.swatch-transparent {
+  background-color: #1E2433;
+  background-image:
+    linear-gradient(45deg, #334155 25%, transparent 25%),
+    linear-gradient(-45deg, #334155 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #334155 75%),
+    linear-gradient(-45deg, transparent 75%, #334155 75%);
+  background-size: 12px 12px;
+  background-position: 0 0, 0 6px, 6px -6px, -6px 0;
+}
+
+.control-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.control-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12.5px;
+  color: var(--text-primary);
+}
+
+.control-value {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #A5B4FC;
+  background: rgba(99, 102, 241, 0.16);
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-variant-numeric: tabular-nums;
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid var(--accent);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid var(--accent);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+.toggle-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-family: inherit;
+  text-align: start;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.toggle-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.toggle-title {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.toggle-sub {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.switch {
+  width: 38px;
+  height: 22px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  position: relative;
+  transition: background 0.2s ease;
+  flex-shrink: 0;
+}
+
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: transform 0.2s ease;
+}
+
+.switch.on {
+  background: var(--accent);
+}
+
+.switch.on::after {
+  transform: translateX(16px);
+}
+
+.text-input {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(10, 12, 16, 0.65);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.text-input:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.security-card {
+  padding: 12px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(99, 102, 241, 0.08));
+  border: 1px solid rgba(16, 185, 129, 0.26);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.security-card-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #34D399;
+}
+
+.security-card-desc {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  line-height: 1.48;
+}
+
+.stat-chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.stat-chip {
+  font-size: 11px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.3);
+  color: var(--text-primary);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Toast */
+.toast-container {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 66px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+  max-width: calc(100vw - 24px);
+}
+
+.toast {
+  padding: 9px 15px;
+  border-radius: 10px;
+  background: rgba(15, 17, 23, 0.96);
+  border: 1px solid rgba(99, 102, 241, 0.5);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 500;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+/* Dialog / Help */
+dialog {
+  width: min(92vw, 34rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  background: #161A24;
+  color: var(--text-primary);
+  padding: 20px;
+  box-shadow: 0 24px 72px rgba(0, 0, 0, 0.65);
+}
+
+dialog::backdrop {
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
+}
+
+.dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.dialog-header h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+#close {
+  min-width: 40px;
+  min-height: 40px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-primary);
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.share-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.dialog-action-btn {
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(129, 140, 248, 0.45);
+  background: rgba(99, 102, 241, 0.2);
+  color: #E0E7FF;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.beta-pill {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  color: var(--text-secondary);
+}
+
+.help-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.help-sections p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #CBD5E1;
+}
+
+.help-sections strong {
+  color: #FFFFFF;
+}
+
+dialog h3 {
+  margin: 14px 0 4px;
+  font-size: 0.98rem;
+  color: #E2E8F0;
+}
+
+dialog p {
+  margin: 4px 0 10px;
+  font-size: 13px;
+  color: #CBD5E1;
+  overflow-wrap: anywhere;
+}
+
+#update[hidden] {
+  display: none;
+}
+
+#update {
+  min-height: 42px;
+  max-width: 100%;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-primary);
+  font-family: inherit;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+#update:disabled {
+  opacity: 0.55;
+}
+
+#updateStatus:not(:empty) {
+  display: block;
+  margin-block: 6px;
+  font-size: 12.5px;
+  color: #A5B4FC;
+}
+
+#offline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  background: rgba(99, 102, 241, 0.22);
+  border: 1px solid rgba(129, 140, 248, 0.45);
+  color: #F8FAFC;
+  text-decoration: none;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+#offline small {
+  color: #C7D2FE;
+  font-weight: 400;
+}
+
+/* Version History */
+#versions {
+  margin-block: 14px;
+  border-block: 1px solid var(--border-subtle);
+  overflow-wrap: anywhere;
+}
+
+#versions summary {
+  display: list-item;
+  margin: 0;
+  padding-block: 11px;
+  min-height: 42px;
+  font-weight: 600;
+  cursor: pointer;
+  color: #A5B4FC;
+}
+
+#versions[open] {
+  padding-bottom: 10px;
+}
+
+.current-version {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+#pastVersions {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+}
+
+#pastVersions li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border-subtle);
+  flex-wrap: wrap;
+}
+
+#pastVersions div {
+  flex: 1 0 6rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+#pastVersions time {
+  display: block;
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+#pastVersions span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+#pastVersions a, #allVersions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  min-height: 38px;
+  border-radius: 9px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-primary);
+  text-decoration: none;
+  font-family: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+#allVersions {
+  width: 100%;
+  margin-top: 6px;
+}
+
+#versions [hidden] {
+  display: none;
+}
+
+dialog footer {
+  border-top: 1px solid var(--border-subtle);
+  margin-top: 16px;
+  padding-top: 12px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+dialog footer a {
+  color: #A5B4FC;
+  text-decoration: none;
+}
+
+dialog footer a:hover {
+  text-decoration: underline;
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.more-apps {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  font-weight: 600;
+  color: #C7D2FE;
+}
+
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 11px;
+  background: rgba(0, 0, 0, 0.35);
+  padding: 10px;
+  border-radius: 8px;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1580px) {
+  .brand-tag, .exif-badge, .tool-btn kbd {
+    display: none;
+  }
+}
+
+@media (max-width: 1260px) {
+  .topbar {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .topbar-left {
+    order: 1;
+  }
+  .topbar-right {
+    order: 2;
+    margin-inline-start: auto;
+    flex-wrap: wrap;
+  }
+  .toolbar-capsule {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  #mainCanvas {
+    max-height: calc(100vh - 196px);
+    max-height: calc(100dvh - 196px);
+  }
+}
+
+@media (max-width: 860px) {
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    padding-bottom: 8px;
+    gap: 7px 6px;
+  }
+  .topbar-left {
+    order: 1;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .topbar-right {
+    display: contents;
+  }
+  .help-btn {
+    order: 3;
+    min-width: 36px;
+    min-height: 36px;
+    flex: 0 0 36px;
+    margin-inline-start: 0;
+  }
+  #btnUpload { order: 2; flex: 0 0 auto; padding: 6px 9px; }
+  #btnCopy { order: 4; flex: 1 1 auto; }
+  #btnShare { order: 5; flex: 0 0 38px; width: 38px; }
+  #btnDownload { order: 6; flex: 1.4 1 auto; }
+  #language {
+    order: 7;
+    min-width: 7.4rem;
+    max-width: 8.6rem;
+    min-height: 38px;
+    font-size: 12px;
+  }
+  .toolbar-capsule {
+    order: 8;
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    justify-content: flex-start;
+  }
+  .tool-btn {
+    padding: 5px 8px;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+  .btn-label-hide-sm {
+    display: inline;
+  }
+  .workspace {
+    flex-direction: column;
+  }
+  .stage-area {
+    flex: 0 0 auto;
+    height: 44dvh;
+    padding: 10px;
+  }
+  .canvas-wrapper {
+    max-height: calc(100% - 34px);
+  }
+  #mainCanvas {
+    max-height: calc(44dvh - 54px);
+  }
+  .stage-hint-bar {
+    margin-top: 6px;
+    font-size: 11px;
+    padding: 4px 10px;
+    gap: 5px;
+  }
+  .inspector {
+    flex: 1;
+    width: 100%;
+    border-left: none;
+    border-top: 1px solid var(--border-subtle);
+    padding: 12px max(12px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    gap: 14px;
+  }
+  #btnUpload, #btnCopy, #btnShare, #btnDownload {
+    min-height: 38px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 430px) {
+  .brand-name {
+    font-size: 13.5px;
+  }
+  .version-meta {
+    font-size: 11px;
+  }
+  .btn {
+    padding: 6px 9px;
+  }
+  .stage-area {
+    height: 40dvh;
+  }
+  #mainCanvas {
+    max-height: calc(40dvh - 54px);
+  }
+}
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="4"/>
+              <path d="M9 9h2v2H9zM13 9h2v2h-2zM9 13h2v2H9zM13 13h2v2h-2z"/>
+            </svg>
+          </div>
+          <span class="brand-name" id="brandName" data-ui="appTitle">SnapPolish</span>
+          <span class="brand-tag">+ Redact</span>
+          <small id="version" class="version-meta" dir="ltr"></small>
+        </div>
+      </div>
+
+      <nav class="toolbar-capsule" id="toolbar" aria-label="Annotation tools">
+        <button type="button" class="tool-btn active" data-tool="mosaic" id="toolMosaic" aria-pressed="true">
+          <span aria-hidden="true">▦</span>
+          <span data-ui="toolMosaic">Mosaic</span>
+          <kbd>1</kbd>
+        </button>
+        <button type="button" class="tool-btn" data-tool="blur" id="toolBlur" aria-pressed="false">
+          <span aria-hidden="true">●</span>
+          <span data-ui="toolBlur">Blur</span>
+          <kbd>2</kbd>
+        </button>
+        <button type="button" class="tool-btn" data-tool="solid" id="toolSolid" aria-pressed="false">
+          <span aria-hidden="true">■</span>
+          <span data-ui="toolSolid">Blackout</span>
+          <kbd>3</kbd>
+        </button>
+        <button type="button" class="tool-btn" data-tool="box" id="toolBox" aria-pressed="false">
+          <span aria-hidden="true">▭</span>
+          <span data-ui="toolBox">Box</span>
+          <kbd>4</kbd>
+        </button>
+        <button type="button" class="tool-btn" data-tool="arrow" id="toolArrow" aria-pressed="false">
+          <span aria-hidden="true">↗</span>
+          <span data-ui="toolArrow">Arrow</span>
+          <kbd>5</kbd>
+        </button>
+        <button type="button" class="tool-btn" data-tool="step" id="toolStep" aria-pressed="false">
+          <span aria-hidden="true">①</span>
+          <span data-ui="toolStep">Step</span>
+          <kbd>6</kbd>
+        </button>
+        <span class="tool-divider" aria-hidden="true"></span>
+        <button type="button" class="tool-btn tool-icon-btn" id="btnUndo" disabled aria-label="Undo" title="Undo (Ctrl+Z)">
+          <span aria-hidden="true">↩</span>
+        </button>
+        <button type="button" class="tool-btn tool-icon-btn" id="btnRedo" disabled aria-label="Redo" title="Redo (Ctrl+Y)">
+          <span aria-hidden="true">↪</span>
+        </button>
+        <button type="button" class="tool-btn tool-icon-btn" id="btnClearOps" disabled aria-label="Clear" title="Clear">
+          <span aria-hidden="true">✕</span>
+        </button>
+      </nav>
+
+      <div class="topbar-right">
+        <span class="exif-badge" id="exifBadge" title="EXIF/GPS stripped on import &amp; export">
+          <span aria-hidden="true">✓</span>
+          <span data-ui="exifPurged">EXIF Purged</span>
+        </span>
+        <input type="file" id="fileInput" accept="image/*" hidden>
+        <button type="button" class="btn" id="btnUpload">
+          <span aria-hidden="true">+</span>
+          <span class="btn-label-hide-sm" data-ui="upload">Import</span>
+        </button>
+        <button type="button" class="btn" id="btnCopy" title="Ctrl+C">
+          <span data-ui="copy">Copy</span>
+        </button>
+        <button type="button" class="btn btn-icon-only" id="btnShare" aria-label="Share" title="Share">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+            <polyline points="16 6 12 2 8 6"/>
+            <line x1="12" y1="2" x2="12" y2="15"/>
+          </svg>
+        </button>
+        <button type="button" class="btn btn-primary" id="btnDownload">
+          <span data-ui="downloadPng">Export PNG</span>
+        </button>
+        <select id="language" aria-label="Language"></select>
+        <button type="button" id="help" class="help-btn" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="stage-area" id="stageArea" data-drop-hint="Drop image here to load">
+        <div class="canvas-wrapper">
+          <canvas id="mainCanvas" aria-label="Screenshot preview and redaction canvas"></canvas>
+        </div>
+        <div class="stage-hint-bar">
+          <span id="toolHintText" data-ui="hintMosaic">Drag over sensitive data to apply irreversible pixel mosaic redaction</span>
+          <span aria-hidden="true">·</span>
+          <span data-ui="pasteHint">Ctrl+V to paste or drag &amp; drop image</span>
+          <button type="button" id="btnResetDemo" class="link-btn" data-ui="resetDemo">Restore Demo</button>
+        </div>
+      </section>
+
+      <aside class="inspector" aria-label="Polish and redaction controls">
+        <section class="panel-section">
+          <div class="section-header">
+            <span data-ui="bgTitle">Background</span>
+            <span id="bgNameLabel" class="section-value">Apple Aura</span>
+          </div>
+          <div class="gradient-grid" id="gradientGrid" role="group" aria-label="Background gradients"></div>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-header">
+            <span data-ui="redactTitle">Redaction Strength</span>
+          </div>
+          <div class="control-row">
+            <label class="control-label" for="rangeStrength">
+              <span data-ui="mosaicSize">Mosaic / Blur Granularity</span>
+              <span class="control-value" id="valStrength">14px</span>
+            </label>
+            <input type="range" id="rangeStrength" min="6" max="28" value="14">
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-header">
+            <span data-ui="polishTitle">Polish &amp; Layout</span>
+          </div>
+          <div class="control-row">
+            <label class="control-label" for="rangePadding">
+              <span data-ui="padding">Outer Padding</span>
+              <span class="control-value" id="valPadding">56px</span>
+            </label>
+            <input type="range" id="rangePadding" min="0" max="110" value="56">
+          </div>
+          <div class="control-row">
+            <label class="control-label" for="rangeRadius">
+              <span data-ui="radius">Corner Radius</span>
+              <span class="control-value" id="valRadius">14px</span>
+            </label>
+            <input type="range" id="rangeRadius" min="0" max="32" value="14">
+          </div>
+          <div class="control-row">
+            <label class="control-label" for="rangeShadow">
+              <span data-ui="shadow">Shadow Depth</span>
+              <span class="control-value" id="valShadow">65%</span>
+            </label>
+            <input type="range" id="rangeShadow" min="0" max="100" value="65">
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-header">
+            <span data-ui="frameTitle">Window Chrome</span>
+          </div>
+          <button type="button" class="toggle-row" id="toggleMacos" role="switch" aria-checked="true">
+            <span class="toggle-info">
+              <span class="toggle-title" data-ui="macosFrame">macOS Window Bar</span>
+              <span class="toggle-sub" data-ui="macosSub">Traffic lights &amp; URL pill</span>
+            </span>
+            <span class="switch on" id="switchMacos" aria-hidden="true"></span>
+          </button>
+          <input type="text" class="text-input" id="windowTitleInput" value="console.acme-cloud.io — Production" aria-label="Window bar title" placeholder="Window title...">
+        </section>
+
+        <section class="security-card">
+          <div class="security-card-title">
+            <span aria-hidden="true">◆</span>
+            <span data-ui="secTitle">100% Local · True Pixel Overwrite</span>
+          </div>
+          <p class="security-card-desc" data-ui="secDesc">
+            Mosaic and blur destructively overwrite Canvas pixels so secrets cannot be recovered. EXIF/GPS metadata is stripped on export.
+          </p>
+          <div class="stat-chips">
+            <span class="stat-chip" id="statRedacts">Redacts: 0</span>
+            <span class="stat-chip" id="statMarks">Marks: 0</span>
+            <span class="stat-chip" id="statSize">1072×740</span>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <div class="toast-container" id="toastContainer" role="status" aria-live="polite"></div>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog" class="dialog-header">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <div class="share-row">
+      <button type="button" class="dialog-action-btn" id="btnShareLink" data-ui="shareTool">Share SnapPolish Link</button>
+      <span id="betaNote" class="beta-pill" dir="ltr">Beta</span>
+    </div>
+
+    <div class="help-sections" id="helpContent"></div>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+        <a class="more-apps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-ui="moreApps" aria-label="More apps by TaiOne (opens in a new tab)">More apps by TaiOne ↗</a>
+      </div>
+    </footer>
+  </dialog>
+<script>
+const RELEASE = 'v002';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "name": "English",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "clear": "Clear",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online."
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "clear": "清除",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "clear": "清除",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。"
+  },
+  "ja": {
+    "name": "日本語",
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "clear": "クリア",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
+  },
+  "ko": {
+    "name": "한국어",
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "clear": "초기화",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
+  },
+  "es": {
+    "name": "Español",
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
+    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "clear": "Borrar",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
+  },
+  "pt": {
+    "name": "Português",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
+    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "clear": "Limpar",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente."
+  },
+  "fr": {
+    "name": "Français",
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Voir toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
+    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "clear": "Effacer",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
+  },
+  "de": {
+    "name": "Deutsch",
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "clear": "Löschen",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
+  },
+  "it": {
+    "name": "Italiano",
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
+    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
+    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "clear": "Azzera",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica in corso…",
+    "latest": "Hai già la versione più recente.",
+    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova."
+  },
+  "ru": {
+    "name": "Русский",
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Все версии",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Нет доступных предыдущих версий.",
+    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
+    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
+    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
+    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "clear": "Сброс",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "У вас последняя версия.",
+    "updated": "Новая версия будет доступна при следующем запуске.",
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку."
+  },
+  "tr": {
+    "name": "Türkçe",
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tüm sürümleri göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Önceki sürüm yok.",
+    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
+    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
+    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
+    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "clear": "Sıfırla",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
+    "checking": "Kontrol ediliyor…",
+    "latest": "Sürüm güncel.",
+    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin."
+  },
+  "ar": {
+    "name": "العربية",
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض كل الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
+    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
+    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
+    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
+    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "clear": "مسح",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقّق…",
+    "latest": "لديك أحدث إصدار.",
+    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا."
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
+    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "clear": "रीसेट",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "pastTitle": "সংস্করণের ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব সংস্করণ দেখুন",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
+    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
+    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
+    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "clear": "মুছুন",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
+    "checking": "যাচাই চলছে…",
+    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
+    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
+    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
+    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
+    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "clear": "Hapus",
+    "checkUpdate": "Periksa dan instal pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Versi sudah terbaru.",
+    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi."
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ.",
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
+    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "clear": "Xóa",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại."
+  },
+  "th": {
+    "name": "ไทย",
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "clear": "ล้าง",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+  }
+};
+
+// Full 18-locale UI strings matching webapp-kit languages.
+const uiMessages = {
+  "en": {
+    "appTitle": "SnapPolish",
+    "pageTitle": "SnapPolish",
+    "toolMosaic": "Mosaic",
+    "toolBlur": "Blur",
+    "toolSolid": "Black",
+    "toolBox": "Box",
+    "toolArrow": "Arrow",
+    "toolStep": "Step",
+    "undo": "Undo",
+    "redo": "Redo",
+    "clearOps": "Clear",
+    "exifPurged": "EXIF Purged",
+    "upload": "Import",
+    "copy": "Copy",
+    "share": "Share",
+    "shareTool": "Share SnapPolish Link",
+    "downloadPng": "Export PNG",
+    "dropHint": "Drop image here to load",
+    "hintMosaic": "Drag over sensitive data to apply irreversible pixel mosaic redaction",
+    "hintBlur": "Drag over sensitive data to apply pixel-level frosted blur",
+    "hintSolid": "Drag to overwrite with solid pure black (leaks zero shape or length)",
+    "hintBox": "Drag to draw a spotlight red callout box",
+    "hintArrow": "Drag from start to target to draw a spotlight arrow",
+    "hintStep": "Click anywhere on the screenshot to place auto-increment ① ② ③ badges",
+    "pasteHint": "Ctrl+V to paste or drag & drop image",
+    "resetDemo": "Restore Demo",
+    "bgTitle": "Background",
+    "redactTitle": "Redaction Strength",
+    "mosaicSize": "Mosaic / Blur Granularity",
+    "polishTitle": "Polish & Layout",
+    "padding": "Outer Padding",
+    "radius": "Corner Radius",
+    "shadow": "Shadow Depth",
+    "frameTitle": "Window Chrome",
+    "macosFrame": "macOS Window Bar",
+    "macosSub": "Traffic lights & URL pill",
+    "secTitle": "100% Local · True Pixel Overwrite",
+    "secDesc": "Mosaic, blur, and solid blackout destructively overwrite Canvas pixels so secrets cannot be recovered. EXIF/GPS metadata is stripped on export.",
+    "statRedacts": "Redacts",
+    "statMarks": "Marks",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "toastCopied": "Copied crisp PNG to clipboard (EXIF purged)",
+    "toastCopyFallback": "Clipboard write unavailable here; downloaded PNG instead",
+    "toastDownloaded": "Exported clean PNG screenshot",
+    "toastLoaded": "Image loaded & EXIF/GPS metadata stripped locally",
+    "toastLoadError": "Could not read that image file. Try PNG, JPG, or WebP.",
+    "toastDemoRestored": "Restored default SaaS demo screenshot",
+    "toastCleared": "Cleared all marks (press Undo to restore)",
+    "toastSharedImg": "Shared clean PNG screenshot",
+    "toastSharedLink": "Link copied to clipboard",
+    "toastShareFailed": "Share cancelled or unavailable",
+    "gradNames": {
+      "aura": "Apple Aura",
+      "indigo": "Midnight Indigo",
+      "sunset": "Sunset Glow",
+      "mint": "Aurora Mint",
+      "rose": "Rose Quartz",
+      "carbon": "Space Carbon",
+      "white": "Pure White",
+      "transparent": "Transparent"
+    },
+    "helpHtml": [
+      ["Import & Paste.", "Press <strong>Ctrl+V / ⌘V</strong>, drag an image onto the canvas, or click <strong>Import</strong>. Images are redrawn onto a clean local Canvas so <strong>EXIF/GPS metadata is stripped automatically</strong>."],
+      ["Irreversible Redaction.", "Choose <strong>Mosaic (1)</strong>, <strong>Blur (2)</strong>, or <strong>Black (3)</strong> and drag over secrets. Pixels are destructively overwritten inside Canvas (not CSS overlays), so underlying text cannot be recovered from the exported PNG."],
+      ["Spotlight Callouts.", "Use <strong>Box (4)</strong>, <strong>Arrow (5)</strong>, and <strong>Step (6)</strong> for auto-numbering ① ② ③ badges. Press <strong>Undo (Ctrl+Z)</strong> or <strong>Redo (Ctrl+Y)</strong> anytime, even right after Clear."],
+      ["Export & Share.", "Pick one of <strong>8 backgrounds</strong> (including transparent alpha PNG), tune padding/radius/shadow and the macOS bar. Press <strong>Ctrl+C / ⌘C</strong> to copy PNG directly, or click <strong>Export PNG</strong> / <strong>Share</strong>."],
+      ["Privacy & Beta Note.", "Everything runs <strong>100% inside your browser</strong> with zero image uploads. This is <strong>v002 · Beta</strong> with full 18-language UI support while awaiting physical mobile touch &amp; share verification before stable release."]
+    ]
+  },
+  "zh-TW": {
+    "appTitle": "截圖美化打碼",
+    "pageTitle": "截圖美化打碼 — SnapPolish",
+    "toolMosaic": "馬賽克",
+    "toolBlur": "模糊",
+    "toolSolid": "黑塊",
+    "toolBox": "紅框",
+    "toolArrow": "箭頭",
+    "toolStep": "步驟",
+    "undo": "復原",
+    "redo": "重做",
+    "clearOps": "清空",
+    "exifPurged": "EXIF 已清除",
+    "upload": "匯入",
+    "copy": "複製",
+    "share": "分享",
+    "shareTool": "分享 SnapPolish 連結",
+    "downloadPng": "下載 PNG",
+    "dropHint": "放開滑鼠以載入截圖",
+    "hintMosaic": "在截圖上拖曳框選機密區域，立即進行不可逆像素馬賽克打碼",
+    "hintBlur": "在截圖上拖曳框選區域，套用防還原毛玻璃像素模糊",
+    "hintSolid": "拖曳覆寫純黑實心色塊，完全不洩漏文字長度與色澤",
+    "hintBox": "在截圖上拖曳畫出聚光紅框，強調重點數據",
+    "hintArrow": "從起點拖曳至目標位置，繪製聚光箭頭標註",
+    "hintStep": "直接點擊截圖任意位置，自動放置 ① ② ③ 遞增步驟徽章",
+    "pasteHint": "支援 Ctrl+V 貼上或拖曳圖片",
+    "resetDemo": "還原機密範例圖",
+    "bgTitle": "漸層背景",
+    "redactTitle": "防還原打碼強度",
+    "mosaicSize": "馬賽克／模糊粒度",
+    "polishTitle": "版面美化",
+    "padding": "外框留白",
+    "radius": "截圖圓角",
+    "shadow": "陰影深度",
+    "frameTitle": "視窗外框",
+    "macosFrame": "macOS 視窗標題列",
+    "macosSub": "紅黃綠燈號與網址列",
+    "secTitle": "零伺服器 · 真像素覆寫保護",
+    "secDesc": "馬賽克、模糊與純黑實心色塊皆以 Canvas 像素覆寫執行，匯出 PNG 不含底層原圖像素，並自動剝離 EXIF / GPS 中繼資料。",
+    "statRedacts": "打碼",
+    "statMarks": "標註",
+    "moreApps": "查看 TaiOne 的其他應用程式 ↗",
+    "moreAppsAria": "查看 TaiOne 的其他應用程式（另開分頁）",
+    "toastCopied": "已複製高畫質 PNG 到剪貼簿（EXIF 已清除）",
+    "toastCopyFallback": "目前環境不支援圖片寫入剪貼簿，已改為下載 PNG",
+    "toastDownloaded": "已下載高畫質去敏 PNG 截圖",
+    "toastLoaded": "已載入圖片並在本機自動剝離 EXIF / GPS",
+    "toastLoadError": "無法讀取該檔案，請選擇 PNG、JPG 或 WebP 圖片",
+    "toastDemoRestored": "已還原預設 SaaS 機密範例截圖",
+    "toastCleared": "已清空所有標註（按「復原」可救回）",
+    "toastSharedImg": "已分享去敏 PNG 截圖",
+    "toastSharedLink": "已複製官方網址到剪貼簿",
+    "toastShareFailed": "已取消分享或目前瀏覽器不支援",
+    "gradNames": {
+      "aura": "蘋果極光",
+      "indigo": "深海靛紫",
+      "sunset": "夕陽暖橘",
+      "mint": "翡翠極光",
+      "rose": "玫瑰石英",
+      "carbon": "太空灰階",
+      "white": "極簡純白",
+      "transparent": "透明背景"
+    },
+    "helpHtml": [
+      ["貼上與匯入。", "支援 <strong>Ctrl+V / ⌘V</strong> 直接貼上剪貼簿截圖、拖曳圖片到畫布，或點「<strong>匯入</strong>」選檔。載入當下透過乾淨 Canvas 重繪，<strong>自動剝離 EXIF / GPS 中繼資料</strong>。"],
+      ["防還原真像素打碼。", "選擇「<strong>馬賽克（1）</strong>」、「<strong>模糊（2）</strong>」或最高強度的「<strong>黑塊（3）</strong>」後在機密區域拖曳。匯出時直接覆寫底層像素（非 CSS 遮罩層），<strong>無法反解還原原始文字</strong>。"],
+      ["聚光標註與步驟。", "用「<strong>紅框（4）</strong>」圈出重點、「<strong>箭頭（5）</strong>」指向目標、「<strong>步驟（6）</strong>」點擊自動放置 ① ② ③ 遞增徽章；誤刪或剛按「清空」皆可用「<strong>復原（Ctrl+Z）</strong>」與「<strong>重做（Ctrl+Y）</strong>」來回切換。"],
+      ["美化與極速匯出。", "提供 <strong>8 組背景</strong>（含真正 Alpha 透明 PNG）、留白／圓角／陰影滑桿與 macOS 標題列。按 <strong>Ctrl+C / ⌘C</strong> 直接複製圖片，或點「<strong>下載 PNG</strong>」／「<strong>分享</strong>」。"],
+      ["隱私與 Beta 說明。", "所有影像處理皆 <strong>100% 在瀏覽器本機完成</strong>，絕不上傳任何伺服器。目前 <strong>v002 · Beta</strong> 已補齊全部 18 語系介面，待實體手機驗收觸控與分享手感後正式轉正。"]
+    ]
+  },
+  "zh-CN": {
+    "appTitle": "截图美化打码",
+    "pageTitle": "截图美化打码 — SnapPolish",
+    "toolMosaic": "马赛克",
+    "toolBlur": "模糊",
+    "toolSolid": "黑块",
+    "toolBox": "红框",
+    "toolArrow": "箭头",
+    "toolStep": "步骤",
+    "undo": "撤销",
+    "redo": "重做",
+    "clearOps": "清空",
+    "exifPurged": "EXIF 已清除",
+    "upload": "导入",
+    "copy": "复制",
+    "share": "分享",
+    "shareTool": "分享 SnapPolish 链接",
+    "downloadPng": "导出 PNG",
+    "dropHint": "松开鼠标以载入截图",
+    "hintMosaic": "在截图上拖动框选敏感区域，立即应用不可逆像素马赛克打码",
+    "hintBlur": "在截图上拖动框选区域，应用防还原毛玻璃像素模糊",
+    "hintSolid": "拖动覆盖纯黑实心色块，不泄露文字长度与颜色",
+    "hintBox": "在截图上拖动绘制聚光红框，强调重点内容",
+    "hintArrow": "从起点拖动至目标位置，绘制聚光箭头标注",
+    "hintStep": "点击截图任意位置，自动放置 ① ② ③ 递增步骤徽章",
+    "pasteHint": "支持 Ctrl+V 粘贴或拖放图片",
+    "resetDemo": "还原示例图",
+    "bgTitle": "渐变背景",
+    "redactTitle": "防还原打码强度",
+    "mosaicSize": "马赛克／模糊粒度",
+    "polishTitle": "版面美化",
+    "padding": "外框留白",
+    "radius": "截图圆角",
+    "shadow": "阴影深度",
+    "frameTitle": "窗口外框",
+    "macosFrame": "macOS 窗口标题栏",
+    "macosSub": "红黄绿按钮与地址栏",
+    "secTitle": "零服务器 · 真像素覆写保护",
+    "secDesc": "马赛克、模糊与纯黑色块均以 Canvas 像素覆写执行，导出 PNG 不含原图像素，并自动剥离 EXIF / GPS 元数据。",
+    "statRedacts": "打码",
+    "statMarks": "标注",
+    "moreApps": "查看 TaiOne 的其他应用 ↗",
+    "moreAppsAria": "查看 TaiOne 的其他应用（在新标签页打开）",
+    "toastCopied": "已复制高清 PNG 到剪贴板（EXIF 已清除）",
+    "toastCopyFallback": "当前环境不支持写入图片剪贴板，已改为下载 PNG",
+    "toastDownloaded": "已导出高清去敏 PNG 截图",
+    "toastLoaded": "已载入图片并在本地自动剥离 EXIF / GPS",
+    "toastLoadError": "无法读取该文件，请选择 PNG、JPG 或 WebP 图片",
+    "toastDemoRestored": "已还原默认 SaaS 示例截图",
+    "toastCleared": "已清空所有标注（按“撤销”可恢复）",
+    "toastSharedImg": "已分享去敏 PNG 截图",
+    "toastSharedLink": "已复制官方链接到剪贴板",
+    "toastShareFailed": "已取消分享或当前浏览器不支持",
+    "gradNames": {
+      "aura": "苹果极光",
+      "indigo": "深海靛紫",
+      "sunset": "夕阳暖橘",
+      "mint": "翡翠极光",
+      "rose": "玫瑰石英",
+      "carbon": "太空灰阶",
+      "white": "极简纯白",
+      "transparent": "透明背景"
+    },
+    "helpHtml": [
+      ["粘贴与导入。", "支持 <strong>Ctrl+V / ⌘V</strong> 粘贴剪贴板截图、拖放图片到画布或点击“<strong>导入</strong>”选文件。载入时通过干净 Canvas 重绘，<strong>自动剥离 EXIF / GPS 元数据</strong>。"],
+      ["防还原真像素打码。", "选择“<strong>马赛克（1）</strong>”、“<strong>模糊（2）</strong>”或“<strong>黑块（3）</strong>”在敏感区域拖动。导出时直接覆写底层像素（非 CSS 遮罩层），<strong>无法反解还原</strong>。"],
+      ["聚光标注与步骤。", "用“<strong>红框（4）</strong>”框出重点、“<strong>箭头（5）</strong>”指向目标、“<strong>步骤（6）</strong>”放置 ① ② ③ 徽章；可用“<strong>撤销（Ctrl+Z）</strong>”与“<strong>重做（Ctrl+Y）</strong>”随时切换。"],
+      ["美化与极速导出。", "提供 <strong>8 组背景</strong>（含 Alpha 透明 PNG）、留白／圆角／阴影滑块及 macOS 标题栏。按 <strong>Ctrl+C / ⌘C</strong> 复制图片或点击“<strong>导出 PNG</strong>”／“<strong>分享</strong>”。"],
+      ["隐私与 Beta 说明。", "所有图像处理均 <strong>100% 在浏览器本地完成</strong>，绝不上传服务器。当前 <strong>v002 · Beta</strong> 已支持完整 18 语界面，待手机实机验证后正式转正。"]
+    ]
+  },
+  "ja": {
+    "appTitle": "スクショ補正・モザイク",
+    "pageTitle": "スクショ補正・モザイク — SnapPolish",
+    "toolMosaic": "モザイク",
+    "toolBlur": "ぼかし",
+    "toolSolid": "黒塗り",
+    "toolBox": "赤枠",
+    "toolArrow": "矢印",
+    "toolStep": "番号",
+    "undo": "戻す",
+    "redo": "やり直す",
+    "clearOps": "消去",
+    "exifPurged": "EXIF 削除済",
+    "upload": "読込",
+    "copy": "コピー",
+    "share": "共有",
+    "shareTool": "SnapPolish のリンクを共有",
+    "downloadPng": "PNG 保存",
+    "dropHint": "ここに画像をドロップして読込",
+    "hintMosaic": "機密箇所をドラッグして不可逆モザイクを適用",
+    "hintBlur": "対象箇所をドラッグして復元不能なぼかしを適用",
+    "hintSolid": "ドラッグして完全な黒塗りで上書き（文字長も隠蔽）",
+    "hintBox": "ドラッグして目立つ赤い強調枠を描画",
+    "hintArrow": "始点から対象へドラッグして矢印を描画",
+    "hintStep": "クリックで ① ② ③ の連番バッジを配置",
+    "pasteHint": "Ctrl+V で貼付、または画像をドロップ",
+    "resetDemo": "サンプルを復元",
+    "bgTitle": "背景",
+    "redactTitle": "墨消し強度",
+    "mosaicSize": "モザイク／ぼかしの粗さ",
+    "polishTitle": "デザイン調整",
+    "padding": "外側余白",
+    "radius": "角丸",
+    "shadow": "影の深さ",
+    "frameTitle": "ウィンドウ枠",
+    "macosFrame": "macOS タイトルバー",
+    "macosSub": "信号ボタンとURL表示",
+    "secTitle": "100% ローカル・画素直接上書き",
+    "secDesc": "モザイク・ぼかし・黒塗りは Canvas の画素を直接上書きし、復元できない PNG を出力します。EXIF/GPS 情報も自動削除されます。",
+    "statRedacts": "隠蔽",
+    "statMarks": "注釈",
+    "moreApps": "TaiOne の他のアプリ ↗",
+    "moreAppsAria": "TaiOne の他のアプリ（新しいタブで開く）",
+    "toastCopied": "PNG をクリップボードにコピーしました（EXIF 削除済）",
+    "toastCopyFallback": "クリップボード書込非対応のため PNG を保存しました",
+    "toastDownloaded": "クリーンな PNG を保存しました",
+    "toastLoaded": "画像を読込・EXIF/GPS をローカルで削除しました",
+    "toastLoadError": "画像を読み込めませんでした。PNG/JPG/WebP を試してください。",
+    "toastDemoRestored": "サンプル画像を復元しました",
+    "toastCleared": "すべて消去しました（「戻す」で復元できます）",
+    "toastSharedImg": "PNG 画像を共有しました",
+    "toastSharedLink": "リンクをコピーしました",
+    "toastShareFailed": "共有がキャンセルされたか非対応です",
+    "gradNames": {
+      "aura": "アップルオーラ",
+      "indigo": "ミッドナイト藍",
+      "sunset": "サンセット",
+      "mint": "オーロラミント",
+      "rose": "ローズクォーツ",
+      "carbon": "スペースグレー",
+      "white": "ピュアホワイト",
+      "transparent": "透過背景"
+    },
+    "helpHtml": [
+      ["貼付と読込。", "<strong>Ctrl+V / ⌘V</strong> 貼付、ドラッグ＆ドロップ、または「<strong>読込</strong>」で画像を追加。ローカル Canvas に再描画し、<strong>EXIF/GPS を自動削除</strong>します。"],
+      ["復元不能な黒塗り。", "<strong>モザイク (1)</strong>・<strong>ぼかし (2)</strong>・<strong>黒塗り (3)</strong> を選んでドラッグ。CSS ではなく画素自体を上書きするため、出力 PNG から元の文字は復元できません。"],
+      ["注釈ツール。", "<strong>赤枠 (4)</strong>・<strong>矢印 (5)</strong>・連番の <strong>番号 (6)</strong>（① ② ③）に対応。消去後も <strong>戻す (Ctrl+Z)</strong>・<strong>やり直す (Ctrl+Y)</strong> が使えます。"],
+      ["美化と共有。", "透過 PNG を含む <strong>8 種類の背景</strong>、余白・角丸・影、macOS バーを調整可能。<strong>Ctrl+C / ⌘C</strong> でコピー、または <strong>PNG 保存</strong>／<strong>共有</strong>。"],
+      ["プライバシーと Beta。", "処理は <strong>100% ブラウザ内</strong>で完結し、画像は一切送信されません。<strong>v002 · Beta</strong> は全 18 言語 UI に対応済みで、実機確認後に正式版へ移行予定です。"]
+    ]
+  },
+  "ko": {
+    "appTitle": "스크린샷 보정·모자이크",
+    "pageTitle": "스크린샷 보정·모자이크 — SnapPolish",
+    "toolMosaic": "모자이크",
+    "toolBlur": "흐림",
+    "toolSolid": "검은 가림",
+    "toolBox": "강조 상자",
+    "toolArrow": "화살표",
+    "toolStep": "단계",
+    "undo": "실행 취소",
+    "redo": "다시 실행",
+    "clearOps": "지우기",
+    "exifPurged": "EXIF 삭제됨",
+    "upload": "불러오기",
+    "copy": "복사",
+    "share": "공유",
+    "shareTool": "SnapPolish 링크 공유",
+    "downloadPng": "PNG 저장",
+    "dropHint": "여기에 이미지를 놓아 불러오기",
+    "hintMosaic": "민감한 영역을 드래그해 복원 불가 모자이크 적용",
+    "hintBlur": "민감한 영역을 드래그해 픽셀 단위 흐림 적용",
+    "hintSolid": "드래그해 순수 검정으로 덮어쓰기 (길이·모양도 차단)",
+    "hintBox": "드래그해 빨간 강조 상자 그리기",
+    "hintArrow": "시작점에서 대상으로 드래그해 화살표 그리기",
+    "hintStep": "원하는 위치를 클릭해 ① ② ③ 자동 번호 배지 배치",
+    "pasteHint": "Ctrl+V 붙여넣기 또는 이미지 드래그",
+    "resetDemo": "샘플 복원",
+    "bgTitle": "배경",
+    "redactTitle": "가림 강도",
+    "mosaicSize": "모자이크 / 흐림 크기",
+    "polishTitle": "레이아웃 보정",
+    "padding": "바깥 여백",
+    "radius": "모서리 둥글기",
+    "shadow": "그림자 깊이",
+    "frameTitle": "창 프레임",
+    "macosFrame": "macOS 창 제목 표시줄",
+    "macosSub": "신호등 버튼과 주소창",
+    "secTitle": "100% 로컬 · 실제 픽셀 덮어쓰기",
+    "secDesc": "모자이크, 흐림, 검은 가림은 Canvas 픽셀을 직접 덮어써 복원할 수 없으며, EXIF/GPS 메타데이터도 자동 제거됩니다.",
+    "statRedacts": "가림",
+    "statMarks": "표시",
+    "moreApps": "TaiOne의 다른 앱 보기 ↗",
+    "moreAppsAria": "TaiOne의 다른 앱 보기 (새 탭)",
+    "toastCopied": "PNG를 클립보드에 복사했습니다 (EXIF 삭제됨)",
+    "toastCopyFallback": "클립보드 쓰기가 제한되어 PNG를 저장했습니다",
+    "toastDownloaded": "깨끗한 PNG 스크린샷을 저장했습니다",
+    "toastLoaded": "이미지를 불러오고 EXIF/GPS를 제거했습니다",
+    "toastLoadError": "이미지를 읽을 수 없습니다. PNG, JPG, WebP를 사용하세요.",
+    "toastDemoRestored": "기본 SaaS 샘플을 복원했습니다",
+    "toastCleared": "모든 표시를 지웠습니다 (실행 취소로 복구 가능)",
+    "toastSharedImg": "PNG 이미지를 공유했습니다",
+    "toastSharedLink": "링크를 복사했습니다",
+    "toastShareFailed": "공유가 취소되었거나 지원되지 않습니다",
+    "gradNames": {
+      "aura": "애플 오라",
+      "indigo": "미드나잇 인디고",
+      "sunset": "선셋 글로우",
+      "mint": "오로라 민트",
+      "rose": "로즈 쿼츠",
+      "carbon": "스페이스 카본",
+      "white": "퓨어 화이트",
+      "transparent": "투명 배경"
+    },
+    "helpHtml": [
+      ["붙여넣기 및 불러오기.", "<strong>Ctrl+V / ⌘V</strong> 붙여넣기, 드래그 앤 드롭, 또는 <strong>불러오기</strong>를 사용하세요. 로컬 Canvas에 다시 그려 <strong>EXIF/GPS를 자동 삭제</strong>합니다."],
+      ["복원 불가 픽셀 가림.", "<strong>모자이크 (1)</strong>, <strong>흐림 (2)</strong>, <strong>검은 가림 (3)</strong>으로 드래그하세요. CSS가 아닌 픽셀 자체를 덮어써 원본 텍스트를 복원할 수 없습니다."],
+      ["강조 표시와 단계.", "<strong>강조 상자 (4)</strong>, <strong>화살표 (5)</strong>, 자동 번호 <strong>단계 (6)</strong>(① ② ③)를 지원하며 <strong>실행 취소 (Ctrl+Z)</strong>와 <strong>다시 실행 (Ctrl+Y)</strong>을 언제든 쓸 수 있습니다."],
+      ["보정 및 내보내기.", "투명 PNG 포함 <strong>8가지 배경</strong>과 여백/둥글기/그림자, macOS 바를 조절하고 <strong>Ctrl+C / ⌘C</strong> 복사 또는 <strong>PNG 저장</strong> / <strong>공유</strong>하세요."],
+      ["개인정보 및 Beta 안내.", "모든 처리는 <strong>100% 브라우저 내부</strong>에서 이뤄지며 업로드되지 않습니다. <strong>v002 · Beta</strong>는 18개 언어 UI를 지원하며 실기기 검증 후 정식 전환됩니다."]
+    ]
+  },
+  "es": {
+    "appTitle": "SnapPolish Capturas",
+    "pageTitle": "SnapPolish — Capturas y censura",
+    "toolMosaic": "Mosaico",
+    "toolBlur": "Difum.",
+    "toolSolid": "Negro",
+    "toolBox": "Marco",
+    "toolArrow": "Flecha",
+    "toolStep": "Paso",
+    "undo": "Deshacer",
+    "redo": "Rehacer",
+    "clearOps": "Limpiar",
+    "exifPurged": "EXIF borrado",
+    "upload": "Importar",
+    "copy": "Copiar",
+    "share": "Compartir",
+    "shareTool": "Compartir enlace de SnapPolish",
+    "downloadPng": "Exportar PNG",
+    "dropHint": "Suelta la imagen aquí",
+    "hintMosaic": "Arrastra sobre datos sensibles para aplicar mosaico irreversible",
+    "hintBlur": "Arrastra para aplicar difuminado a nivel de píxel",
+    "hintSolid": "Arrastra para cubrir con negro sólido (sin filtrar longitud ni forma)",
+    "hintBox": "Arrastra para dibujar un recuadro rojo de enfoque",
+    "hintArrow": "Arrastra desde el inicio hasta el destino para dibujar una flecha",
+    "hintStep": "Haz clic para colocar insignias automáticas ① ② ③",
+    "pasteHint": "Ctrl+V para pegar o arrastra una imagen",
+    "resetDemo": "Restaurar demo",
+    "bgTitle": "Fondo",
+    "redactTitle": "Intensidad",
+    "mosaicSize": "Tamaño de mosaico / difuminado",
+    "polishTitle": "Estilo y diseño",
+    "padding": "Margen exterior",
+    "radius": "Radio de esquina",
+    "shadow": "Sombra",
+    "frameTitle": "Marco de ventana",
+    "macosFrame": "Barra de macOS",
+    "macosSub": "Semáforo y barra de URL",
+    "secTitle": "100% local · Sobrescritura real",
+    "secDesc": "Mosaico, difuminado y negro sólido sobrescriben los píxeles del Canvas de forma irreversible. Los metadatos EXIF/GPS se eliminan al exportar.",
+    "statRedacts": "Censuras",
+    "statMarks": "Marcas",
+    "moreApps": "Más apps de TaiOne ↗",
+    "moreAppsAria": "Más apps de TaiOne (se abre en una pestaña nueva)",
+    "toastCopied": "PNG copiado al portapapeles (sin EXIF)",
+    "toastCopyFallback": "Portapapeles no disponible; se descargó el PNG",
+    "toastDownloaded": "Captura PNG limpia exportada",
+    "toastLoaded": "Imagen cargada y metadatos EXIF/GPS eliminados",
+    "toastLoadError": "No se pudo leer la imagen. Prueba PNG, JPG o WebP.",
+    "toastDemoRestored": "Captura de demostración restaurada",
+    "toastCleared": "Marcas limpiadas (pulsa Deshacer para recuperar)",
+    "toastSharedImg": "Captura PNG compartida",
+    "toastSharedLink": "Enlace copiado al portapapeles",
+    "toastShareFailed": "Compartir cancelado o no disponible",
+    "gradNames": {
+      "aura": "Aura Apple",
+      "indigo": "Índigo nocturno",
+      "sunset": "Atardecer",
+      "mint": "Menta aurora",
+      "rose": "Cuarzo rosa",
+      "carbon": "Carbón",
+      "white": "Blanco puro",
+      "transparent": "Transparente"
+    },
+    "helpHtml": [
+      ["Importar y pegar.", "Pulsa <strong>Ctrl+V / ⌘V</strong>, arrastra una imagen o haz clic en <strong>Importar</strong>. Se redibuja en un Canvas local para <strong>eliminar EXIF/GPS automáticamente</strong>."],
+      ["Censura irreversible.", "Elige <strong>Mosaico (1)</strong>, <strong>Difum. (2)</strong> o <strong>Negro (3)</strong>. Los píxeles se sobrescriben destructivamente (sin capas CSS), impidiendo recuperar el texto."],
+      ["Anotaciones destacadas.", "Usa <strong>Marco (4)</strong>, <strong>Flecha (5)</strong> y <strong>Paso (6)</strong> (① ② ③). Usa <strong>Deshacer (Ctrl+Z)</strong> o <strong>Rehacer (Ctrl+Y)</strong> en cualquier momento."],
+      ["Exportar y compartir.", "Elige entre <strong>8 fondos</strong> (incluido PNG transparente), ajusta márgenes y barra macOS. Pulsa <strong>Ctrl+C / ⌘C</strong> o usa <strong>Exportar PNG</strong> / <strong>Compartir</strong>."],
+      ["Privacidad y Beta.", "Todo ocurre <strong>100% en tu navegador</strong> sin subir imágenes. Esta versión <strong>v002 · Beta</strong> incluye interfaz completa en 18 idiomas a la espera de prueba móvil real."]
+    ]
+  },
+  "pt": {
+    "appTitle": "SnapPolish Capturas",
+    "pageTitle": "SnapPolish — Capturas e censura",
+    "toolMosaic": "Mosaico",
+    "toolBlur": "Desfoque",
+    "toolSolid": "Preto",
+    "toolBox": "Caixa",
+    "toolArrow": "Seta",
+    "toolStep": "Passo",
+    "undo": "Desfazer",
+    "redo": "Refazer",
+    "clearOps": "Limpar",
+    "exifPurged": "EXIF removido",
+    "upload": "Importar",
+    "copy": "Copiar",
+    "share": "Compart.",
+    "shareTool": "Compartilhar link do SnapPolish",
+    "downloadPng": "Exportar PNG",
+    "dropHint": "Solte a imagem aqui",
+    "hintMosaic": "Arraste sobre dados sensíveis para aplicar mosaico irreversível",
+    "hintBlur": "Arraste para aplicar desfoque em nível de pixel",
+    "hintSolid": "Arraste para cobrir com preto sólido (oculta forma e tamanho)",
+    "hintBox": "Arraste para desenhar uma caixa vermelha de destaque",
+    "hintArrow": "Arraste do início ao alvo para desenhar uma seta",
+    "hintStep": "Clique para adicionar marcadores automáticos ① ② ③",
+    "pasteHint": "Ctrl+V para colar ou arraste uma imagem",
+    "resetDemo": "Restaurar demo",
+    "bgTitle": "Fundo",
+    "redactTitle": "Intensidade",
+    "mosaicSize": "Tamanho do mosaico / desfoque",
+    "polishTitle": "Visual e layout",
+    "padding": "Margem externa",
+    "radius": "Raio dos cantos",
+    "shadow": "Profundidade da sombra",
+    "frameTitle": "Moldura da janela",
+    "macosFrame": "Barra macOS",
+    "macosSub": "Semáforo e barra de URL",
+    "secTitle": "100% local · Sobrescrita real",
+    "secDesc": "Mosaico, desfoque e preto sólido sobrescrevem os pixels do Canvas irreversivelmente. Metadados EXIF/GPS são removidos ao exportar.",
+    "statRedacts": "Censuras",
+    "statMarks": "Marcas",
+    "moreApps": "Mais apps de TaiOne ↗",
+    "moreAppsAria": "Mais apps de TaiOne (abre em nova aba)",
+    "toastCopied": "PNG copiado para a área de transferência (sem EXIF)",
+    "toastCopyFallback": "Área de transferência indisponível; PNG baixado",
+    "toastDownloaded": "Captura PNG limpa exportada",
+    "toastLoaded": "Imagem carregada e EXIF/GPS removidos localmente",
+    "toastLoadError": "Não foi possível ler a imagem. Use PNG, JPG ou WebP.",
+    "toastDemoRestored": "Captura de demonstração restaurada",
+    "toastCleared": "Marcas limpas (clique em Desfazer para restaurar)",
+    "toastSharedImg": "Captura PNG compartilhada",
+    "toastSharedLink": "Link copiado",
+    "toastShareFailed": "Compartilhamento cancelado ou indisponível",
+    "gradNames": {
+      "aura": "Aura Apple",
+      "indigo": "Índigo noturno",
+      "sunset": "Pôr do sol",
+      "mint": "Menta aurora",
+      "rose": "Quartzo rosa",
+      "carbon": "Carbono",
+      "white": "Branco puro",
+      "transparent": "Transparente"
+    },
+    "helpHtml": [
+      ["Importar e colar.", "Use <strong>Ctrl+V / ⌘V</strong>, arraste a imagem ou clique em <strong>Importar</strong>. Ela é redesenhada em um Canvas local para <strong>remover EXIF/GPS automaticamente</strong>."],
+      ["Censura irreversível.", "Escolha <strong>Mosaico (1)</strong>, <strong>Desfoque (2)</strong> ou <strong>Preto (3)</strong>. Os pixels são sobrescritos diretamente (sem camadas CSS), impedindo recuperação."],
+      ["Destaques e passos.", "Use <strong>Caixa (4)</strong>, <strong>Seta (5)</strong> e <strong>Passo (6)</strong> (① ② ③). Pressione <strong>Desfazer (Ctrl+Z)</strong> ou <strong>Refazer (Ctrl+Y)</strong> quando quiser."],
+      ["Exportar e compartilhar.", "Escolha entre <strong>8 fundos</strong> (incluindo PNG transparente), ajuste margens e barra macOS. Use <strong>Ctrl+C / ⌘C</strong> ou <strong>Exportar PNG</strong> / <strong>Compartilhar</strong>."],
+      ["Privacidade e Beta.", "Tudo roda <strong>100% no seu navegador</strong> sem uploads. A versão <strong>v002 · Beta</strong> traz 18 idiomas completos enquanto aguarda testes em celular real."]
+    ]
+  },
+  "fr": {
+    "appTitle": "SnapPolish Captures",
+    "pageTitle": "SnapPolish — Captures et masquage",
+    "toolMosaic": "Mosaïque",
+    "toolBlur": "Flou",
+    "toolSolid": "Noir",
+    "toolBox": "Cadre",
+    "toolArrow": "Flèche",
+    "toolStep": "Étape",
+    "undo": "Annuler",
+    "redo": "Rétablir",
+    "clearOps": "Effacer",
+    "exifPurged": "EXIF supprimé",
+    "upload": "Importer",
+    "copy": "Copier",
+    "share": "Partager",
+    "shareTool": "Partager le lien SnapPolish",
+    "downloadPng": "Exporter PNG",
+    "dropHint": "Déposez l’image ici",
+    "hintMosaic": "Faites glisser pour appliquer une mosaïque irréversible",
+    "hintBlur": "Faites glisser pour appliquer un flou pixelisé",
+    "hintSolid": "Faites glisser pour masquer en noir opaque (sans indice de taille)",
+    "hintBox": "Faites glisser pour tracer un cadre rouge d’accentuation",
+    "hintArrow": "Faites glisser vers la cible pour tracer une flèche",
+    "hintStep": "Cliquez pour placer des badges numérotés ① ② ③",
+    "pasteHint": "Ctrl+V pour coller ou glisser une image",
+    "resetDemo": "Restaurer démo",
+    "bgTitle": "Arrière-plan",
+    "redactTitle": "Intensité du masquage",
+    "mosaicSize": "Taille mosaïque / flou",
+    "polishTitle": "Mise en page",
+    "padding": "Marge externe",
+    "radius": "Arrondi des coins",
+    "shadow": "Profondeur d’ombre",
+    "frameTitle": "Cadre de fenêtre",
+    "macosFrame": "Barre macOS",
+    "macosSub": "Boutons et barre d’URL",
+    "secTitle": "100 % local · Écrasement réel",
+    "secDesc": "Mosaïque, flou et noir opaque écrasent directement les pixels du Canvas. Les métadonnées EXIF/GPS sont supprimées à l’export.",
+    "statRedacts": "Masqués",
+    "statMarks": "Repères",
+    "moreApps": "Autres apps de TaiOne ↗",
+    "moreAppsAria": "Autres apps de TaiOne (nouvel onglet)",
+    "toastCopied": "PNG copié dans le presse-papiers (EXIF purgé)",
+    "toastCopyFallback": "Presse-papiers indisponible ; PNG téléchargé",
+    "toastDownloaded": "Capture PNG propre exportée",
+    "toastLoaded": "Image chargée et EXIF/GPS supprimés localement",
+    "toastLoadError": "Impossible de lire ce fichier. Essayez PNG, JPG ou WebP.",
+    "toastDemoRestored": "Capture de démonstration restaurée",
+    "toastCleared": "Annotations effacées (Annuler pour restaurer)",
+    "toastSharedImg": "Capture PNG partagée",
+    "toastSharedLink": "Lien copié",
+    "toastShareFailed": "Partage annulé ou indisponible",
+    "gradNames": {
+      "aura": "Aura Apple",
+      "indigo": "Indigo nuit",
+      "sunset": "Coucher de soleil",
+      "mint": "Menthe aurore",
+      "rose": "Quartz rose",
+      "carbon": "Carbone",
+      "white": "Blanc pur",
+      "transparent": "Transparent"
+    },
+    "helpHtml": [
+      ["Importer et coller.", "Appuyez sur <strong>Ctrl+V / ⌘V</strong>, glissez une image ou cliquez sur <strong>Importer</strong>. Elle est redessinée dans un Canvas local pour <strong>supprimer EXIF/GPS</strong>."],
+      ["Masquage irréversible.", "Choisissez <strong>Mosaïque (1)</strong>, <strong>Flou (2)</strong> ou <strong>Noir (3)</strong>. Les pixels sont définitivement écrasés (aucune couche CSS)."],
+      ["Annotations.", "Utilisez <strong>Cadre (4)</strong>, <strong>Flèche (5)</strong> et <strong>Étape (6)</strong> (① ② ③). <strong>Annuler (Ctrl+Z)</strong> et <strong>Rétablir (Ctrl+Y)</strong> fonctionnent à tout moment."],
+      ["Export et partage.", "Choisissez parmi <strong>8 fonds</strong> (dont PNG transparent), ajustez marges et barre macOS. <strong>Ctrl+C / ⌘C</strong> ou <strong>Exporter PNG</strong> / <strong>Partager</strong>."],
+      ["Confidentialité et Beta.", "Tout tourne <strong>100 % dans votre navigateur</strong> sans envoi. <strong>v002 · Beta</strong> prend en charge 18 langues en attendant les tests mobiles physiques."]
+    ]
+  },
+  "de": {
+    "appTitle": "SnapPolish Screenshots",
+    "pageTitle": "SnapPolish — Screenshots & Schwärzung",
+    "toolMosaic": "Mosaik",
+    "toolBlur": "Unscharf",
+    "toolSolid": "Schwarz",
+    "toolBox": "Rahmen",
+    "toolArrow": "Pfeil",
+    "toolStep": "Schritt",
+    "undo": "Rückgängig",
+    "redo": "Wiederholen",
+    "clearOps": "Leeren",
+    "exifPurged": "EXIF entfernt",
+    "upload": "Import",
+    "copy": "Kopieren",
+    "share": "Teilen",
+    "shareTool": "SnapPolish-Link teilen",
+    "downloadPng": "PNG laden",
+    "dropHint": "Bild hier ablegen",
+    "hintMosaic": "Ziehen, um sensibles Material irreversibel zu verpixeln",
+    "hintBlur": "Ziehen, um Pixel-Weichzeichnung anzuwenden",
+    "hintSolid": "Ziehen, um vollständig schwarz zu schwärzen",
+    "hintBox": "Ziehen, um einen roten Markierungsrahmen zu zeichnen",
+    "hintArrow": "Zum Ziel ziehen, um einen Pfeil zu zeichnen",
+    "hintStep": "Klicken, um fortlaufende ① ② ③ Nummern zu setzen",
+    "pasteHint": "Ctrl+V zum Einfügen oder Bild ablegen",
+    "resetDemo": "Demo laden",
+    "bgTitle": "Hintergrund",
+    "redactTitle": "Schwärzungsstärke",
+    "mosaicSize": "Mosaik-/Unschärfegrad",
+    "polishTitle": "Layout & Stil",
+    "padding": "Außenabstand",
+    "radius": "Eckenradius",
+    "shadow": "Schatten",
+    "frameTitle": "Fensterrahmen",
+    "macosFrame": "macOS-Titelleiste",
+    "macosSub": "Ampelpunkte & URL-Leiste",
+    "secTitle": "100 % lokal · Echtes Überschreiben",
+    "secDesc": "Mosaik, Unschärfe und Schwärzung überschreiben Canvas-Pixel direkt und unwiderruflich. EXIF/GPS-Daten werden entfernt.",
+    "statRedacts": "Geschwärzt",
+    "statMarks": "Marker",
+    "moreApps": "Mehr Apps von TaiOne ↗",
+    "moreAppsAria": "Mehr Apps von TaiOne (neuer Tab)",
+    "toastCopied": "PNG in Zwischenablage kopiert (ohne EXIF)",
+    "toastCopyFallback": "Zwischenablage blockiert; PNG heruntergeladen",
+    "toastDownloaded": "Bereinigtes PNG exportiert",
+    "toastLoaded": "Bild geladen & EXIF/GPS lokal entfernt",
+    "toastLoadError": "Bild nicht lesbar. Nutze PNG, JPG oder WebP.",
+    "toastDemoRestored": "Demo-Screenshot wiederhergestellt",
+    "toastCleared": "Alles geleert (Rückgängig zum Wiederherstellen)",
+    "toastSharedImg": "PNG-Screenshot geteilt",
+    "toastSharedLink": "Link kopiert",
+    "toastShareFailed": "Teilen abgebrochen oder nicht verfügbar",
+    "gradNames": {
+      "aura": "Apple Aura",
+      "indigo": "Mitternachtsindigo",
+      "sunset": "Sonnenuntergang",
+      "mint": "Aurora-Minze",
+      "rose": "Rosenquarz",
+      "carbon": "Carbon",
+      "white": "Reinweiß",
+      "transparent": "Transparent"
+    },
+    "helpHtml": [
+      ["Import & Einfügen.", "Mit <strong>Ctrl+V / ⌘V</strong> einfügen, Bild ablegen oder <strong>Import</strong> klicken. Durch lokales Canvas-Neuzeichnen werden <strong>EXIF/GPS automatisch entfernt</strong>."],
+      ["Echte Schwärzung.", "Wähle <strong>Mosaik (1)</strong>, <strong>Unscharf (2)</strong> oder <strong>Schwarz (3)</strong>. Pixel werden direkt überschrieben (kein CSS-Overlay) und sind nicht wiederherstellbar."],
+      ["Markierungen.", "Nutze <strong>Rahmen (4)</strong>, <strong>Pfeil (5)</strong> und <strong>Schritt (6)</strong> (① ② ③). <strong>Rückgängig (Ctrl+Z)</strong> und <strong>Wiederholen (Ctrl+Y)</strong> jederzeit verfügbar."],
+      ["Export & Teilen.", "Wähle aus <strong>8 Hintergründen</strong> (inkl. transparentem PNG), passe Abstände und macOS-Leiste an. <strong>Ctrl+C / ⌘C</strong> oder <strong>PNG laden</strong> / <strong>Teilen</strong>."],
+      ["Datenschutz & Beta.", "Alles läuft <strong>100 % im Browser</strong> ohne Upload. <strong>v002 · Beta</strong> bietet 18 Sprachen; vor der Freigabe folgt der reale Mobiltest."]
+    ]
+  },
+  "it": {
+    "appTitle": "SnapPolish Screenshot",
+    "pageTitle": "SnapPolish — Screenshot e oscuramento",
+    "toolMosaic": "Mosaico",
+    "toolBlur": "Sfoca",
+    "toolSolid": "Nero",
+    "toolBox": "Riquadro",
+    "toolArrow": "Freccia",
+    "toolStep": "Passo",
+    "undo": "Annulla",
+    "redo": "Ripeti",
+    "clearOps": "Pulisci",
+    "exifPurged": "EXIF rimosso",
+    "upload": "Importa",
+    "copy": "Copia",
+    "share": "Condividi",
+    "shareTool": "Condividi link SnapPolish",
+    "downloadPng": "Esporta PNG",
+    "dropHint": "Trascina qui l’immagine",
+    "hintMosaic": "Trascina sui dati sensibili per applicare un mosaico irreversibile",
+    "hintBlur": "Trascina per applicare sfocatura a livello di pixel",
+    "hintSolid": "Trascina per coprire di nero pieno (zero indizi su testo o lunghezza)",
+    "hintBox": "Trascina per disegnare un riquadro rosso in evidenza",
+    "hintArrow": "Trascina verso il bersaglio per disegnare una freccia",
+    "hintStep": "Fai clic per inserire badge numerati ① ② ③",
+    "pasteHint": "Ctrl+V per incollare o trascina un’immagine",
+    "resetDemo": "Ripristina demo",
+    "bgTitle": "Sfondo",
+    "redactTitle": "Intensità",
+    "mosaicSize": "Grandezza mosaico / sfocatura",
+    "polishTitle": "Stile e layout",
+    "padding": "Margine esterno",
+    "radius": "Raggio angoli",
+    "shadow": "Ombra",
+    "frameTitle": "Cornice finestra",
+    "macosFrame": "Barra macOS",
+    "macosSub": "Pallini e barra URL",
+    "secTitle": "100% locale · Sovrascrittura reale",
+    "secDesc": "Mosaico, sfocatura e nero pieno sovrascrivono i pixel del Canvas in modo irreversibile. I metadati EXIF/GPS vengono rimossi.",
+    "statRedacts": "Oscurati",
+    "statMarks": "Segni",
+    "moreApps": "Altre app di TaiOne ↗",
+    "moreAppsAria": "Altre app di TaiOne (nuova scheda)",
+    "toastCopied": "PNG copiato negli appunti (senza EXIF)",
+    "toastCopyFallback": "Appunti non disponibili; PNG scaricato",
+    "toastDownloaded": "Screenshot PNG pulito esportato",
+    "toastLoaded": "Immagine caricata ed EXIF/GPS rimossi",
+    "toastLoadError": "Impossibile leggere il file. Prova PNG, JPG o WebP.",
+    "toastDemoRestored": "Screenshot dimostrativo ripristinato",
+    "toastCleared": "Segni rimossi (premi Annulla per recuperare)",
+    "toastSharedImg": "Screenshot PNG condiviso",
+    "toastSharedLink": "Link copiato",
+    "toastShareFailed": "Condivisione annullata o non disponibile",
+    "gradNames": {
+      "aura": "Aura Apple",
+      "indigo": "Indaco notte",
+      "sunset": "Tramonto",
+      "mint": "Menta aurora",
+      "rose": "Quarzo rosa",
+      "carbon": "Carbonio",
+      "white": "Bianco puro",
+      "transparent": "Trasparente"
+    },
+    "helpHtml": [
+      ["Importa e incolla.", "Premi <strong>Ctrl+V / ⌘V</strong>, trascina l’immagine o clicca <strong>Importa</strong>. Viene ridisegnata su Canvas locale per <strong>rimuovere EXIF/GPS</strong>."],
+      ["Oscuramento irreversibile.", "Scegli <strong>Mosaico (1)</strong>, <strong>Sfoca (2)</strong> o <strong>Nero (3)</strong>. I pixel vengono sovrascritti direttamente senza livelli CSS reversibili."],
+      ["Evidenziazioni.", "Usa <strong>Riquadro (4)</strong>, <strong>Freccia (5)</strong> e <strong>Passo (6)</strong> (① ② ③). Disponibili <strong>Annulla (Ctrl+Z)</strong> e <strong>Ripeti (Ctrl+Y)</strong>."],
+      ["Esporta e condividi.", "Scegli tra <strong>8 sfondi</strong> (incluso PNG trasparente), regola margini e barra macOS. Usa <strong>Ctrl+C / ⌘C</strong> o <strong>Esporta PNG</strong> / <strong>Condividi</strong>."],
+      ["Privacy e Beta.", "Tutto resta <strong>100% nel browser</strong> senza caricamenti. <strong>v002 · Beta</strong> supporta 18 lingue in attesa dei test su telefono reale."]
+    ]
+  },
+  "ru": {
+    "appTitle": "Скриншоты и размытие",
+    "pageTitle": "SnapPolish — Скриншоты и ретушь",
+    "toolMosaic": "Мозаика",
+    "toolBlur": "Размытие",
+    "toolSolid": "Чёрный",
+    "toolBox": "Рамка",
+    "toolArrow": "Стрелка",
+    "toolStep": "Шаг",
+    "undo": "Отменить",
+    "redo": "Повторить",
+    "clearOps": "Очистить",
+    "exifPurged": "EXIF удалён",
+    "upload": "Импорт",
+    "copy": "Копия",
+    "share": "Поделиться",
+    "shareTool": "Поделиться ссылкой SnapPolish",
+    "downloadPng": "PNG",
+    "dropHint": "Перетащите изображение сюда",
+    "hintMosaic": "Выделите область для необратимой мозаики",
+    "hintBlur": "Выделите область для пиксельного размытия",
+    "hintSolid": "Закрасьте сплошным чёрным (не выдаёт длину и форму)",
+    "hintBox": "Нарисуйте красную рамку акцента",
+    "hintArrow": "Протяните стрелку к нужному элементу",
+    "hintStep": "Нажмите, чтобы поставить метки ① ② ③",
+    "pasteHint": "Ctrl+V для вставки или перетащите файл",
+    "resetDemo": "Вернуть демо",
+    "bgTitle": "Фон",
+    "redactTitle": "Сила скрытия",
+    "mosaicSize": "Размер мозаики / размытия",
+    "polishTitle": "Оформление",
+    "padding": "Отступ",
+    "radius": "Скругление",
+    "shadow": "Тень",
+    "frameTitle": "Рамка окна",
+    "macosFrame": "Панель macOS",
+    "macosSub": "Кнопки окна и адрес",
+    "secTitle": "100% локально · Перезапись пикселей",
+    "secDesc": "Мозаика, размытие и чёрный блок безвозвратно перезаписывают пиксели Canvas. Метаданные EXIF/GPS удаляются.",
+    "statRedacts": "Скрыто",
+    "statMarks": "Метки",
+    "moreApps": "Другие приложения TaiOne ↗",
+    "moreAppsAria": "Другие приложения TaiOne (новая вкладка)",
+    "toastCopied": "PNG скопирован в буфер (EXIF удалён)",
+    "toastCopyFallback": "Буфер недоступен; файл PNG скачан",
+    "toastDownloaded": "Чистый PNG сохранён",
+    "toastLoaded": "Файл загружен, EXIF/GPS удалены",
+    "toastLoadError": "Не удалось прочитать файл. Нужен PNG, JPG или WebP.",
+    "toastDemoRestored": "Демо-скриншот восстановлен",
+    "toastCleared": "Всё очищено (нажмите «Отменить»)",
+    "toastSharedImg": "PNG отправлен",
+    "toastSharedLink": "Ссылка скопирована",
+    "toastShareFailed": "Отправка отменена или недоступна",
+    "gradNames": {
+      "aura": "Аура Apple",
+      "indigo": "Индиго",
+      "sunset": "Закат",
+      "mint": "Мята",
+      "rose": "Розовый кварц",
+      "carbon": "Графит",
+      "white": "Чисто белый",
+      "transparent": "Прозрачный"
+    },
+    "helpHtml": [
+      ["Импорт и вставка.", "Нажмите <strong>Ctrl+V / ⌘V</strong>, перетащите файл или нажмите <strong>Импорт</strong>. Перерисовка на Canvas <strong>удаляет EXIF/GPS</strong>."],
+      ["Необратимое скрытие.", "Выберите <strong>Мозаика (1)</strong>, <strong>Размытие (2)</strong> или <strong>Чёрный (3)</strong>. Пиксели перезаписываются напрямую без обратимых слоёв CSS."],
+      ["Акценты и шаги.", "Используйте <strong>Рамка (4)</strong>, <strong>Стрелка (5)</strong> и <strong>Шаг (6)</strong> (① ② ③). Доступны <strong>Отменить (Ctrl+Z)</strong> и <strong>Повторить (Ctrl+Y)</strong>."],
+      ["Экспорт.", "Выберите из <strong>8 фонов</strong> (включая прозрачный PNG), настройте отступы и панель macOS. <strong>Ctrl+C / ⌘C</strong> или <strong>PNG</strong> / <strong>Поделиться</strong>."],
+      ["Приватность и Beta.", "Всё работает <strong>100% в браузере</strong>. В <strong>v002 · Beta</strong> готовы все 18 языков; ожидается проверка на смартфоне."]
+    ]
+  },
+  "tr": {
+    "appTitle": "SnapPolish Ekran Görüntüsü",
+    "pageTitle": "SnapPolish — Düzenle ve Gizle",
+    "toolMosaic": "Mozaik",
+    "toolBlur": "Bulanık",
+    "toolSolid": "Siyah",
+    "toolBox": "Kutu",
+    "toolArrow": "Ok",
+    "toolStep": "Adım",
+    "undo": "Geri al",
+    "redo": "Yinele",
+    "clearOps": "Temizle",
+    "exifPurged": "EXIF silindi",
+    "upload": "İçe aktar",
+    "copy": "Kopyala",
+    "share": "Paylaş",
+    "shareTool": "SnapPolish bağlantısını paylaş",
+    "downloadPng": "PNG indir",
+    "dropHint": "Görseli buraya bırakın",
+    "hintMosaic": "Hassas alanı geri döndürülemez mozaikle gizlemek için sürükleyin",
+    "hintBlur": "Piksel düzeyinde bulanıklık için sürükleyin",
+    "hintSolid": "Düz siyahla tamamen kapatmak için sürükleyin",
+    "hintBox": "Vurgu kutusu çizmek için sürükleyin",
+    "hintArrow": "Hedefe ok çizmek için sürükleyin",
+    "hintStep": "Otomatik ① ② ③ rozetleri eklemek için tıklayın",
+    "pasteHint": "Ctrl+V ile yapıştırın veya sürükleyip bırakın",
+    "resetDemo": "Demoya dön",
+    "bgTitle": "Arka plan",
+    "redactTitle": "Gizleme gücü",
+    "mosaicSize": "Mozaik / bulanıklık boyutu",
+    "polishTitle": "Düzen ve stil",
+    "padding": "Dış boşluk",
+    "radius": "Köşe yarıçapı",
+    "shadow": "Gölge",
+    "frameTitle": "Pencere çerçevesi",
+    "macosFrame": "macOS başlık çubuğu",
+    "macosSub": "Trafik ışıkları ve URL",
+    "secTitle": "%100 yerel · Gerçek piksel yazma",
+    "secDesc": "Mozaik, bulanıklık ve siyah blok Canvas piksellerini kalıcı olarak değiştirir. EXIF/GPS verileri dışa aktarımda silinir.",
+    "statRedacts": "Gizleme",
+    "statMarks": "İşaret",
+    "moreApps": "TaiOne’ın diğer uygulamaları ↗",
+    "moreAppsAria": "TaiOne’ın diğer uygulamaları (yeni sekme)",
+    "toastCopied": "PNG panoya kopyalandı (EXIF silindi)",
+    "toastCopyFallback": "Pano erişimi yok; PNG indirildi",
+    "toastDownloaded": "Temiz PNG dışa aktarıldı",
+    "toastLoaded": "Görsel yüklendi ve EXIF/GPS silindi",
+    "toastLoadError": "Dosya okunamadı. PNG, JPG veya WebP deneyin.",
+    "toastDemoRestored": "Örnek ekran görüntüsü geri yüklendi",
+    "toastCleared": "Tüm işaretler temizlendi (Geri al ile dönebilirsiniz)",
+    "toastSharedImg": "PNG paylaşıldı",
+    "toastSharedLink": "Bağlantı kopyalandı",
+    "toastShareFailed": "Paylaşım iptal edildi veya desteklenmiyor",
+    "gradNames": {
+      "aura": "Apple Aura",
+      "indigo": "Gece çivit",
+      "sunset": "Gün batımı",
+      "mint": "Aurora nane",
+      "rose": "Gül kuvars",
+      "carbon": "Karbon",
+      "white": "Saf beyaz",
+      "transparent": "Şeffaf"
+    },
+    "helpHtml": [
+      ["İçe aktar ve yapıştır.", "<strong>Ctrl+V / ⌘V</strong> ile yapıştırın, sürükleyin veya <strong>İçe aktar</strong>’a tıklayın. Yerel Canvas yeniden çizimi <strong>EXIF/GPS verilerini siler</strong>."],
+      ["Kalıcı gizleme.", "<strong>Mozaik (1)</strong>, <strong>Bulanık (2)</strong> veya <strong>Siyah (3)</strong> seçin. Pikseller CSS katmanı değil doğrudan Canvas üzerinde ezilir."],
+      ["Vurgular.", "<strong>Kutu (4)</strong>, <strong>Ok (5)</strong> ve <strong>Adım (6)</strong> (① ② ③) kullanın. <strong>Geri al (Ctrl+Z)</strong> ve <strong>Yinele (Ctrl+Y)</strong> her zaman çalışır."],
+      ["Dışa aktar.", "Şeffaf PNG dahil <strong>8 arka plan</strong>, boşluk ve macOS çubuğu ayarlayın. <strong>Ctrl+C / ⌘C</strong> veya <strong>PNG indir</strong> / <strong>Paylaş</strong>."],
+      ["Gizlilik ve Beta.", "Her şey <strong>%100 tarayıcıda</strong> işlenir. <strong>v002 · Beta</strong> 18 dili destekler; gerçek mobil test sonrası kararlı sürüme geçecektir."]
+    ]
+  },
+  "ar": {
+    "appTitle": "تحرير وإخفاء لقطات الشاشة",
+    "pageTitle": "SnapPolish — تحسين وإخفاء اللقطات",
+    "toolMosaic": "فسيفساء",
+    "toolBlur": "تمويه",
+    "toolSolid": "تعتيم",
+    "toolBox": "إطار",
+    "toolArrow": "سهم",
+    "toolStep": "خطوة",
+    "undo": "تراجع",
+    "redo": "إعادة",
+    "clearOps": "مسح",
+    "exifPurged": "تم حذف EXIF",
+    "upload": "استيراد",
+    "copy": "نسخ",
+    "share": "مشاركة",
+    "shareTool": "مشاركة رابط SnapPolish",
+    "downloadPng": "تصدير PNG",
+    "dropHint": "أفلت الصورة هنا",
+    "hintMosaic": "اسحب فوق البيانات الحساسة لتطبيق فسيفساء لا يمكن عكسها",
+    "hintBlur": "اسحب لتطبيق تمويه بكسل غير قابل للاسترجاع",
+    "hintSolid": "اسحب للتغطية باللون الأسود المصمت لإخفاء الشكل والطول",
+    "hintBox": "اسحب لرسم إطار أحمر بارز",
+    "hintArrow": "اسحب نحو الهدف لرسم سهم توضيحي",
+    "hintStep": "انقر لوضع شارات الأرقام التلقائية ① ② ③",
+    "pasteHint": "Ctrl+V للصق أو إسقاط صورة",
+    "resetDemo": "استعادة النموذج",
+    "bgTitle": "الخلفية",
+    "redactTitle": "قوة الإخفاء",
+    "mosaicSize": "حجم الفسيفساء / التمويه",
+    "polishTitle": "المظهر والتخطيط",
+    "padding": "الهامش الخارجي",
+    "radius": "استدارة الزوايا",
+    "shadow": "عمق الظل",
+    "frameTitle": "إطار النافذة",
+    "macosFrame": "شريط macOS",
+    "macosSub": "الأزرار وشريط العنوان",
+    "secTitle": "محلي 100% · استبدال فعلي للبكسلات",
+    "secDesc": "الفسيفساء والتمويه والتعتيم الأسود تستبدل بكسلات Canvas نهائيًا. تُحذف بيانات EXIF/GPS عند التصدير.",
+    "statRedacts": "إخفاء",
+    "statMarks": "علامات",
+    "moreApps": "تطبيقات أخرى من TaiOne ↗",
+    "moreAppsAria": "تطبيقات أخرى من TaiOne (علامة تبويب جديدة)",
+    "toastCopied": "تم نسخ PNG إلى الحافظة (بلا EXIF)",
+    "toastCopyFallback": "الحافظة غير متاحة؛ تم تنزيل PNG بدلًا من ذلك",
+    "toastDownloaded": "تم تصدير صورة PNG نظيفة",
+    "toastLoaded": "تم تحميل الصورة وحذف EXIF/GPS محليًا",
+    "toastLoadError": "تعذرت قراءة الصورة. جرّب PNG أو JPG أو WebP.",
+    "toastDemoRestored": "تمت استعادة الصورة التجريبية",
+    "toastCleared": "تم مسح العلامات (اضغط تراجع للاستعادة)",
+    "toastSharedImg": "تمت مشاركة صورة PNG",
+    "toastSharedLink": "تم نسخ الرابط",
+    "toastShareFailed": "أُلغيت المشاركة أو غير مدعومة",
+    "gradNames": {
+      "aura": "هالة أبل",
+      "indigo": "نيلي ليلي",
+      "sunset": "غروب دافئ",
+      "mint": "نعناع شفق",
+      "rose": "كوارتز وردي",
+      "carbon": "كربون",
+      "white": "أبيض نقي",
+      "transparent": "شفاف"
+    },
+    "helpHtml": [
+      ["الاستيراد واللصق.", "اضغط <strong>Ctrl+V / ⌘V</strong> أو اسحب صورة أو انقر <strong>استيراد</strong>. تُعاد رسمها محليًا لـ<strong>حذف EXIF/GPS تلقائيًا</strong>."],
+      ["إخفاء غير قابل للعكس.", "اختر <strong>فسيفساء (1)</strong> أو <strong>تمويه (2)</strong> أو <strong>تعتيم (3)</strong>. تُستبدل البكسلات مباشرة دون طبقات CSS."],
+      ["العلامات والخطوات.", "استخدم <strong>إطار (4)</strong> و<strong>سهم (5)</strong> و<strong>خطوة (6)</strong> (① ② ③) مع <strong>تراجع (Ctrl+Z)</strong> و<strong>إعادة (Ctrl+Y)</strong>."],
+      ["التصدير والمشاركة.", "اختر من <strong>8 خلفيات</strong> (بما فيها PNG شفاف) واضبط الهوامش وشريط macOS ثم استخدم <strong>Ctrl+C</strong> أو <strong>تصدير PNG</strong>."],
+      ["الخصوصية وBeta.", "كل المعالجة <strong>داخل متصفحك 100%</strong> بلا رفع. يدعم <strong>v002 · Beta</strong> جميع اللغات الـ18 بانتظار اختبار الهاتف الفعلي."]
+    ]
+  },
+  "hi": {
+    "appTitle": "स्क्रीनशॉट संपादन और धुंधला",
+    "pageTitle": "SnapPolish — स्क्रीनशॉट और गोपनीयता",
+    "toolMosaic": "मोज़ेक",
+    "toolBlur": "धुंधला",
+    "toolSolid": "काला",
+    "toolBox": "बॉक्स",
+    "toolArrow": "तीर",
+    "toolStep": "चरण",
+    "undo": "पूर्ववत",
+    "redo": "दोहराएँ",
+    "clearOps": "साफ़ करें",
+    "exifPurged": "EXIF हटाया",
+    "upload": "आयात",
+    "copy": "कॉपी",
+    "share": "शेयर",
+    "shareTool": "SnapPolish लिंक शेयर करें",
+    "downloadPng": "PNG सहेजें",
+    "dropHint": "इमेज यहाँ छोड़ें",
+    "hintMosaic": "संवेदनशील हिस्से पर ड्रैग कर स्थायी मोज़ेक लगाएँ",
+    "hintBlur": "पिक्सेल स्तर का धुंधलापन लगाने के लिए ड्रैग करें",
+    "hintSolid": "ठोस काले रंग से पूरी तरह ढकें (आकार भी छिपता है)",
+    "hintBox": "लाल हाइलाइट बॉक्स बनाने के लिए ड्रैग करें",
+    "hintArrow": "लक्ष्य की ओर तीर खींचने के लिए ड्रैग करें",
+    "hintStep": "① ② ③ क्रम बैज रखने के लिए क्लिक करें",
+    "pasteHint": "Ctrl+V से पेस्ट करें या इमेज छोड़ें",
+    "resetDemo": "डेमो लौटाएँ",
+    "bgTitle": "पृष्ठभूमि",
+    "redactTitle": "छिपाने की शक्ति",
+    "mosaicSize": "मोज़ेक / धुंधला आकार",
+    "polishTitle": "स्टाइल और लेआउट",
+    "padding": "बाहरी पैडिंग",
+    "radius": "कोनों की गोलाई",
+    "shadow": "छाया",
+    "frameTitle": "विंडो फ्रेम",
+    "macosFrame": "macOS टाइटल बार",
+    "macosSub": "बटन और URL बार",
+    "secTitle": "100% लोकल · वास्तविक पिक्सेल ओवरराइट",
+    "secDesc": "मोज़ेक, धुंधला और काला ब्लॉक Canvas पिक्सेल को स्थायी रूप से बदलते हैं। निर्यात पर EXIF/GPS हट जाता है।",
+    "statRedacts": "छिपाया",
+    "statMarks": "निशान",
+    "moreApps": "TaiOne के अन्य ऐप ↗",
+    "moreAppsAria": "TaiOne के अन्य ऐप (नई टैब में खुलता है)",
+    "toastCopied": "PNG क्लिपबोर्ड में कॉपी हुआ (EXIF हटाया)",
+    "toastCopyFallback": "क्लिपबोर्ड उपलब्ध नहीं; PNG डाउनलोड किया गया",
+    "toastDownloaded": "साफ़ PNG डाउनलोड हुआ",
+    "toastLoaded": "इमेज लोड हुई और EXIF/GPS हटाया गया",
+    "toastLoadError": "फ़ाइल नहीं पढ़ी जा सकी। PNG, JPG या WebP चुनें।",
+    "toastDemoRestored": "डेमो स्क्रीनशॉट वापस आ गया",
+    "toastCleared": "सभी निशान हटे (वापस लाने हेतु पूर्ववत दबाएँ)",
+    "toastSharedImg": "PNG शेयर किया गया",
+    "toastSharedLink": "लिंक कॉपी हुआ",
+    "toastShareFailed": "शेयर रद्द हुआ या उपलब्ध नहीं",
+    "gradNames": {
+      "aura": "एप्पल ऑरा",
+      "indigo": "मिडनाइट इंडिगो",
+      "sunset": "सूर्यास्त",
+      "mint": "ऑरोरा मिंट",
+      "rose": "रोज़ क्वार्ट्ज़",
+      "carbon": "कार्बन",
+      "white": "शुद्ध सफ़ेद",
+      "transparent": "पारदर्शी"
+    },
+    "helpHtml": [
+      ["आयात और पेस्ट।", "<strong>Ctrl+V / ⌘V</strong> दबाएँ, इमेज ड्रॉप करें या <strong>आयात</strong> चुनें। लोकल Canvas दोबारा बनाकर <strong>EXIF/GPS स्वतः हटाता है</strong>।"],
+      ["स्थायी गोपनीयता।", "<strong>मोज़ेक (1)</strong>, <strong>धुंधला (2)</strong> या <strong>काला (3)</strong> चुनें। पिक्सेल सीधे बदले जाते हैं, इसलिए मूल टेक्स्ट वापस नहीं मिल सकता।"],
+      ["निशान और चरण।", "<strong>बॉक्स (4)</strong>, <strong>तीर (5)</strong> और <strong>चरण (6)</strong> (① ② ③) का उपयोग करें। <strong>पूर्ववत (Ctrl+Z)</strong> व <strong>दोहराएँ (Ctrl+Y)</strong> हमेशा काम करते हैं।"],
+      ["निर्यात और शेयर।", "पारदर्शी PNG सहित <strong>8 पृष्ठभूमि</strong> चुनें। <strong>Ctrl+C / ⌘C</strong> या <strong>PNG सहेजें</strong> / <strong>शेयर</strong> करें।"],
+      ["गोपनीयता व Beta।", "सब कुछ <strong>100% ब्राउज़र में</strong> होता है। <strong>v002 · Beta</strong> में सभी 18 भाषाएँ शामिल हैं; मोबाइल परीक्षण के बाद स्थिर होगा।"]
+    ]
+  },
+  "bn": {
+    "appTitle": "স্ক্রিনশট সাজানো ও ঝাপসা",
+    "pageTitle": "SnapPolish — স্ক্রিনশট ও গোপনীয়তা",
+    "toolMosaic": "মোজাইক",
+    "toolBlur": "ঝাপসা",
+    "toolSolid": "কালো",
+    "toolBox": "বক্স",
+    "toolArrow": "তীর",
+    "toolStep": "ধাপ",
+    "undo": "পূর্বাবস্থা",
+    "redo": "পুনরায়",
+    "clearOps": "মুছুন",
+    "exifPurged": "EXIF মুছেছে",
+    "upload": "আনুন",
+    "copy": "কপি",
+    "share": "শেয়ার",
+    "shareTool": "SnapPolish লিংক শেয়ার করুন",
+    "downloadPng": "PNG সেভ",
+    "dropHint": "ছবিটি এখানে ছাড়ুন",
+    "hintMosaic": "গোপন অংশে টেনে স্থায়ী মোজাইক করুন",
+    "hintBlur": "পিক্সেল স্তরে ঝাপসা করতে টানুন",
+    "hintSolid": "ঘন কালো রঙে ঢাকতে টানুন (দৈর্ঘ্যও বোঝা যাবে না)",
+    "hintBox": "লাল হাইলাইট বক্স আঁকতে টানুন",
+    "hintArrow": "লক্ষ্যের দিকে তীর আঁকতে টানুন",
+    "hintStep": "① ② ③ ক্রম ব্যাজ বসাতে ক্লিক করুন",
+    "pasteHint": "Ctrl+V দিয়ে পেস্ট বা ছবি ড্রপ করুন",
+    "resetDemo": "ডেমো ফেরান",
+    "bgTitle": "পটভূমি",
+    "redactTitle": "ঢাকার মাত্রা",
+    "mosaicSize": "মোজাইক / ঝাপসার আকার",
+    "polishTitle": "সাজসজ্জা ও লেআউট",
+    "padding": "বাইরের ফাঁকা",
+    "radius": "কোণের গোলাকৃতি",
+    "shadow": "ছায়া",
+    "frameTitle": "উইন্ডো ফ্রেম",
+    "macosFrame": "macOS টাইটেল বার",
+    "macosSub": "বোতাম ও URL বার",
+    "secTitle": "১০০% লোকাল · আসল পিক্সেল ওভাররাইট",
+    "secDesc": "মোজাইক, ঝাপসা ও কালো ব্লক Canvas পিক্সেল স্থায়ীভাবে বদলে দেয়। EXIF/GPS স্বয়ংক্রিয়ভাবে মুছে যায়।",
+    "statRedacts": "ঢাকা",
+    "statMarks": "চিহ্ন",
+    "moreApps": "TaiOne-এর আরও অ্যাপ ↗",
+    "moreAppsAria": "TaiOne-এর আরও অ্যাপ (নতুন ট্যাব)",
+    "toastCopied": "PNG ক্লিপবোর্ডে কপি হয়েছে (EXIF মুছেছে)",
+    "toastCopyFallback": "ক্লিপবোর্ড বন্ধ; PNG ডাউনলোড করা হয়েছে",
+    "toastDownloaded": "পরিষ্কার PNG ডাউনলোড হয়েছে",
+    "toastLoaded": "ছবি লোড ও EXIF/GPS মুছে ফেলা হয়েছে",
+    "toastLoadError": "ফাইল পড়া যায়নি। PNG, JPG বা WebP দিন।",
+    "toastDemoRestored": "ডেমো স্ক্রিনশট ফিরিয়ে আনা হয়েছে",
+    "toastCleared": "সব চিহ্ন মুছেছে (পূর্বাবস্থা দিয়ে ফেরান)",
+    "toastSharedImg": "PNG শেয়ার হয়েছে",
+    "toastSharedLink": "লিংক কপি হয়েছে",
+    "toastShareFailed": "শেয়ার বাতিল বা সমর্থিত নয়",
+    "gradNames": {
+      "aura": "অ্যাপল অরা",
+      "indigo": "মিডনাইট নীল",
+      "sunset": "সূর্যাস্ত",
+      "mint": "অরোরা মিন্ট",
+      "rose": "রোজ কোয়ার্টজ",
+      "carbon": "কার্বন",
+      "white": "খাঁটি সাদা",
+      "transparent": "স্বচ্ছ"
+    },
+    "helpHtml": [
+      ["পেস্ট ও আমদানি।", "<strong>Ctrl+V / ⌘V</strong>, ড্র্যাগ বা <strong>আনুন</strong> চাপুন। লোকাল Canvas-এ আঁকার সময় <strong>EXIF/GPS স্বয়ংক্রিয়ভাবে মুছে যায়</strong>।"],
+      ["স্থায়ী গোপনীয়তা।", "<strong>মোজাইক (1)</strong>, <strong>ঝাপসা (2)</strong> বা <strong>কালো (3)</strong> ব্যবহার করুন। মূল পিক্সেল বদলে যায় বলে লেখা পুনরুদ্ধার করা যায় না।"],
+      ["চিহ্ন ও ধাপ।", "<strong>বক্স (4)</strong>, <strong>তীর (5)</strong> এবং <strong>ধাপ (6)</strong> (① ② ③) ব্যবহার করুন। <strong>পূর্বাবস্থা (Ctrl+Z)</strong> ও <strong>পুনরায় (Ctrl+Y)</strong> সবসময় কাজ করে।"],
+      ["রপ্তানি ও শেয়ার।", "স্বচ্ছ PNG সহ <strong>৮টি পটভূমি</strong> বেছে নিন। <strong>Ctrl+C / ⌘C</strong> বা <strong>PNG সেভ</strong> / <strong>শেয়ার</strong> করুন।"],
+      ["গোপনীয়তা ও Beta।", "সব কাজ <strong>১০০% ব্রাউজারে</strong> হয়। <strong>v002 · Beta</strong> এখন ১৮টি ভাষায় প্রস্তুত; ফোনে যাচাই শেষে পূর্ণ সংস্করণ হবে।"]
+    ]
+  },
+  "id": {
+    "appTitle": "SnapPolish Tangkapan Layar",
+    "pageTitle": "SnapPolish — Poles & Sensor Tangkapan Layar",
+    "toolMosaic": "Mosaik",
+    "toolBlur": "Buram",
+    "toolSolid": "Hitam",
+    "toolBox": "Kotak",
+    "toolArrow": "Panah",
+    "toolStep": "Langkah",
+    "undo": "Urungkan",
+    "redo": "Ulangi",
+    "clearOps": "Hapus",
+    "exifPurged": "EXIF bersih",
+    "upload": "Impor",
+    "copy": "Salin",
+    "share": "Bagikan",
+    "shareTool": "Bagikan tautan SnapPolish",
+    "downloadPng": "Ekspor PNG",
+    "dropHint": "Lepaskan gambar di sini",
+    "hintMosaic": "Seret di data sensitif untuk mosaik permanen",
+    "hintBlur": "Seret untuk efek buram piksel permanen",
+    "hintSolid": "Seret untuk blok hitam pekat (sembunyikan panjang teks)",
+    "hintBox": "Seret untuk menggambar kotak merah sorotan",
+    "hintArrow": "Seret ke target untuk menggambar panah",
+    "hintStep": "Klik untuk menambahkan lencana ① ② ③ otomatis",
+    "pasteHint": "Ctrl+V tempel atau seret gambar",
+    "resetDemo": "Pulihkan demo",
+    "bgTitle": "Latar belakang",
+    "redactTitle": "Kekuatan sensor",
+    "mosaicSize": "Ukuran mosaik / buram",
+    "polishTitle": "Gaya & tata letak",
+    "padding": "Jarak tepi",
+    "radius": "Sudut melengkung",
+    "shadow": "Kedalaman bayangan",
+    "frameTitle": "Bingkai jendela",
+    "macosFrame": "Bilah macOS",
+    "macosSub": "Tombol lampu & bilah URL",
+    "secTitle": "100% lokal · Timpa piksel asli",
+    "secDesc": "Mosaik, buram, dan blok hitam menimpa piksel Canvas secara permanen. Metadata EXIF/GPS dihapus saat ekspor.",
+    "statRedacts": "Sensor",
+    "statMarks": "Tanda",
+    "moreApps": "Aplikasi TaiOne lainnya ↗",
+    "moreAppsAria": "Aplikasi TaiOne lainnya (tab baru)",
+    "toastCopied": "PNG disalin ke papan klip (EXIF bersih)",
+    "toastCopyFallback": "Papan klip dibatasi; PNG diunduh",
+    "toastDownloaded": "PNG bersih berhasil diekspor",
+    "toastLoaded": "Gambar dimuat & EXIF/GPS dihapus lokal",
+    "toastLoadError": "Gagal membaca file. Coba PNG, JPG, atau WebP.",
+    "toastDemoRestored": "Tangkapan layar demo dipulihkan",
+    "toastCleared": "Semua tanda dihapus (Urungkan untuk memulihkan)",
+    "toastSharedImg": "PNG berhasil dibagikan",
+    "toastSharedLink": "Tautan disalin",
+    "toastShareFailed": "Berbagi dibatalkan atau tidak tersedia",
+    "gradNames": {
+      "aura": "Apple Aura",
+      "indigo": "Indigo Malam",
+      "sunset": "Senja Hangat",
+      "mint": "Aurora Mint",
+      "rose": "Rose Quartz",
+      "carbon": "Karbon",
+      "white": "Putih Bersih",
+      "transparent": "Transparan"
+    },
+    "helpHtml": [
+      ["Impor & Tempel.", "Tekan <strong>Ctrl+V / ⌘V</strong>, seret gambar, atau klik <strong>Impor</strong>. Digambar ulang di Canvas lokal sehingga <strong>EXIF/GPS otomatis terhapus</strong>."],
+      ["Sensor permanen.", "Pilih <strong>Mosaik (1)</strong>, <strong>Buram (2)</strong>, atau <strong>Hitam (3)</strong>. Piksel ditimpa langsung tanpa lapisan CSS."],
+      ["Sorotan & langkah.", "Gunakan <strong>Kotak (4)</strong>, <strong>Panah (5)</strong>, dan <strong>Langkah (6)</strong> (① ② ③). Tersedia <strong>Urungkan (Ctrl+Z)</strong> & <strong>Ulangi (Ctrl+Y)</strong>."],
+      ["Ekspor & bagikan.", "Pilih <strong>8 latar</strong> (termasuk PNG transparan), atur jarak & bilah macOS. <strong>Ctrl+C / ⌘C</strong> atau <strong>Ekspor PNG</strong> / <strong>Bagikan</strong>."],
+      ["Privasi & Beta.", "Semuanya berjalan <strong>100% di peramban</strong>. <strong>v002 · Beta</strong> sudah lengkap 18 bahasa menunggu uji ponsel fisik."]
+    ]
+  },
+  "vi": {
+    "appTitle": "Làm đẹp & che ảnh màn hình",
+    "pageTitle": "SnapPolish — Làm đẹp & che ảnh",
+    "toolMosaic": "Mosaic",
+    "toolBlur": "Làm mờ",
+    "toolSolid": "Che đen",
+    "toolBox": "Khung",
+    "toolArrow": "Mũi tên",
+    "toolStep": "Bước",
+    "undo": "Hoàn tác",
+    "redo": "Làm lại",
+    "clearOps": "Xóa",
+    "exifPurged": "Đã xóa EXIF",
+    "upload": "Nhập ảnh",
+    "copy": "Sao chép",
+    "share": "Chia sẻ",
+    "shareTool": "Chia sẻ liên kết SnapPolish",
+    "downloadPng": "Xuất PNG",
+    "dropHint": "Thả ảnh vào đây",
+    "hintMosaic": "Kéo lên vùng nhạy cảm để che mosaic không thể khôi phục",
+    "hintBlur": "Kéo để làm mờ trực tiếp từng điểm ảnh",
+    "hintSolid": "Kéo để phủ đen đặc (không lộ độ dài hay hình dáng)",
+    "hintBox": "Kéo để vẽ khung đỏ nhấn mạnh",
+    "hintArrow": "Kéo tới mục tiêu để vẽ mũi tên",
+    "hintStep": "Nhấp để đặt nhãn số tự động ① ② ③",
+    "pasteHint": "Ctrl+V để dán hoặc thả ảnh",
+    "resetDemo": "Khôi phục mẫu",
+    "bgTitle": "Hình nền",
+    "redactTitle": "Độ che mờ",
+    "mosaicSize": "Cỡ mosaic / độ mờ",
+    "polishTitle": "Bố cục & kiểu",
+    "padding": "Lề ngoài",
+    "radius": "Bo góc",
+    "shadow": "Độ đổ bóng",
+    "frameTitle": "Khung cửa sổ",
+    "macosFrame": "Thanh tiêu đề macOS",
+    "macosSub": "Nút đèn & thanh URL",
+    "secTitle": "100% cục bộ · Ghi đè điểm ảnh thật",
+    "secDesc": "Mosaic, làm mờ và che đen ghi đè vĩnh viễn điểm ảnh Canvas. Dữ liệu EXIF/GPS tự động bị xóa khi xuất.",
+    "statRedacts": "Đã che",
+    "statMarks": "Đánh dấu",
+    "moreApps": "Ứng dụng khác của TaiOne ↗",
+    "moreAppsAria": "Ứng dụng khác của TaiOne (thẻ mới)",
+    "toastCopied": "Đã sao chép PNG (đã xóa EXIF)",
+    "toastCopyFallback": "Không ghi được bộ nhớ tạm; đã tải PNG",
+    "toastDownloaded": "Đã xuất ảnh PNG sạch",
+    "toastLoaded": "Đã nạp ảnh và xóa EXIF/GPS cục bộ",
+    "toastLoadError": "Không đọc được tệp. Hãy thử PNG, JPG hoặc WebP.",
+    "toastDemoRestored": "Đã khôi phục ảnh mẫu SaaS",
+    "toastCleared": "Đã xóa đánh dấu (bấm Hoàn tác để khôi phục)",
+    "toastSharedImg": "Đã chia sẻ ảnh PNG",
+    "toastSharedLink": "Đã sao chép liên kết",
+    "toastShareFailed": "Đã hủy chia sẻ hoặc không hỗ trợ",
+    "gradNames": {
+      "aura": "Apple Aura",
+      "indigo": "Chàm đêm",
+      "sunset": "Hoàng hôn",
+      "mint": "Bạc hà cực quang",
+      "rose": "Thạch anh hồng",
+      "carbon": "Carbon",
+      "white": "Trắng tinh",
+      "transparent": "Trong suốt"
+    },
+    "helpHtml": [
+      ["Nhập & dán.", "Nhấn <strong>Ctrl+V / ⌘V</strong>, kéo thả ảnh hoặc bấm <strong>Nhập ảnh</strong>. Ảnh được vẽ lại cục bộ để <strong>tự động xóa EXIF/GPS</strong>."],
+      ["Che vĩnh viễn.", "Chọn <strong>Mosaic (1)</strong>, <strong>Làm mờ (2)</strong> hoặc <strong>Che đen (3)</strong>. Điểm ảnh bị ghi đè trực tiếp, không thể khôi phục."],
+      ["Chú thích & bước.", "Dùng <strong>Khung (4)</strong>, <strong>Mũi tên (5)</strong> và <strong>Bước (6)</strong> (① ② ③). Hỗ trợ <strong>Hoàn tác (Ctrl+Z)</strong> và <strong>Làm lại (Ctrl+Y)</strong>."],
+      ["Xuất & chia sẻ.", "Chọn <strong>8 nền</strong> (gồm PNG trong suốt), chỉnh lề & thanh macOS. Bấm <strong>Ctrl+C / ⌘C</strong> hoặc <strong>Xuất PNG</strong> / <strong>Chia sẻ</strong>."],
+      ["Riêng tư & Beta.", "Mọi xử lý diễn ra <strong>100% trên trình duyệt</strong>. <strong>v002 · Beta</strong> đã hỗ trợ đủ 18 ngôn ngữ, chờ kiểm thử trên điện thoại thật."]
+    ]
+  },
+  "th": {
+    "appTitle": "ตกแต่งและเบลอภาพหน้าจอ",
+    "pageTitle": "SnapPolish — ตกแต่งและปิดบังภาพหน้าจอ",
+    "toolMosaic": "โมเสก",
+    "toolBlur": "เบลอ",
+    "toolSolid": "ทึบดำ",
+    "toolBox": "กรอบ",
+    "toolArrow": "ลูกศร",
+    "toolStep": "ลำดับ",
+    "undo": "เลิกทำ",
+    "redo": "ทำซ้ำ",
+    "clearOps": "ล้าง",
+    "exifPurged": "ลบ EXIF แล้ว",
+    "upload": "นำเข้า",
+    "copy": "คัดลอก",
+    "share": "แชร์",
+    "shareTool": "แชร์ลิงก์ SnapPolish",
+    "downloadPng": "ส่งออก PNG",
+    "dropHint": "วางรูปภาพที่นี่",
+    "hintMosaic": "ลากทับข้อมูลลับเพื่อทำโมเสกถาวร",
+    "hintBlur": "ลากเพื่อเบลอระดับพิกเซลแบบกู้คืนไม่ได้",
+    "hintSolid": "ลากทับด้วยสีดำทึบ ปิดบังทั้งรูปทรงและความยาว",
+    "hintBox": "ลากเพื่อวาดกรอบแดงเน้นจุดสำคัญ",
+    "hintArrow": "ลากไปยังเป้าหมายเพื่อวาดลูกศร",
+    "hintStep": "คลิกเพื่อวางป้ายตัวเลข ① ② ③ อัตโนมัติ",
+    "pasteHint": "Ctrl+V เพื่อวางหรือลากรูปเข้ามา",
+    "resetDemo": "คืนค่าตัวอย่าง",
+    "bgTitle": "พื้นหลัง",
+    "redactTitle": "ความเข้มการปิดบัง",
+    "mosaicSize": "ขนาดโมเสก / ความเบลอ",
+    "polishTitle": "สไตล์และเลย์เอาต์",
+    "padding": "ขอบด้านนอก",
+    "radius": "ความโค้งมุม",
+    "shadow": "เงา",
+    "frameTitle": "กรอบหน้าต่าง",
+    "macosFrame": "แถบชื่อ macOS",
+    "macosSub": "ปุ่มไฟจราจรและแถบ URL",
+    "secTitle": "ในเครื่อง 100% · ทับพิกเซลจริง",
+    "secDesc": "โมเสก เบลอ และแถบดำทึบเขียนทับพิกเซล Canvas ถาวร พร้อมลบข้อมูล EXIF/GPS เมื่อส่งออก",
+    "statRedacts": "ปิดบัง",
+    "statMarks": "มาร์ก",
+    "moreApps": "แอปอื่นจาก TaiOne ↗",
+    "moreAppsAria": "แอปอื่นจาก TaiOne (เปิดแท็บใหม่)",
+    "toastCopied": "คัดลอก PNG ลงคลิปบอร์ดแล้ว (ลบ EXIF)",
+    "toastCopyFallback": "คลิปบอร์ดไม่พร้อมใช้งาน จึงดาวน์โหลด PNG แทน",
+    "toastDownloaded": "ส่งออกไฟล์ PNG สะอาดเรียบร้อย",
+    "toastLoaded": "โหลดรูปและลบ EXIF/GPS ในเครื่องแล้ว",
+    "toastLoadError": "อ่านไฟล์ไม่ได้ กรุณาใช้ PNG, JPG หรือ WebP",
+    "toastDemoRestored": "คืนค่าภาพตัวอย่างแล้ว",
+    "toastCleared": "ล้างทั้งหมดแล้ว (กดเลิกทำเพื่อกู้คืน)",
+    "toastSharedImg": "แชร์รูป PNG แล้ว",
+    "toastSharedLink": "คัดลอกลิงก์แล้ว",
+    "toastShareFailed": "ยกเลิกการแชร์หรือไม่รองรับ",
+    "gradNames": {
+      "aura": "แอปเปิลออร่า",
+      "indigo": "ครามรัตติกาล",
+      "sunset": "อาทิตย์อัสดง",
+      "mint": "ออโรรามินต์",
+      "rose": "โรสควอตซ์",
+      "carbon": "คาร์บอน",
+      "white": "ขาวบริสุทธิ์",
+      "transparent": "โปร่งใส"
+    },
+    "helpHtml": [
+      ["นำเข้าและวาง", "กด <strong>Ctrl+V / ⌘V</strong> ลากวางรูป หรือคลิก <strong>นำเข้า</strong> ระบบวาดใหม่บน Canvas ในเครื่องเพื่อ <strong>ลบ EXIF/GPS อัตโนมัติ</strong>"],
+      ["ปิดบังถาวร", "เลือก <strong>โมเสก (1)</strong>, <strong>เบลอ (2)</strong> หรือ <strong>ทึบดำ (3)</strong> พิกเซลถูกเขียนทับจริง ไม่ใช่เลเยอร์ CSS"],
+      ["เน้นจุดและลำดับ", "ใช้ <strong>กรอบ (4)</strong>, <strong>ลูกศร (5)</strong> และ <strong>ลำดับ (6)</strong> (① ② ③) พร้อม <strong>เลิกทำ (Ctrl+Z)</strong> และ <strong>ทำซ้ำ (Ctrl+Y)</strong>"],
+      ["ส่งออกและแชร์", "เลือก <strong>8 พื้นหลัง</strong> (รวม PNG โปร่งใส) ปรับขอบและแถบ macOS ใช้ <strong>Ctrl+C / ⌘C</strong> หรือ <strong>ส่งออก PNG</strong> / <strong>แชร์</strong>"],
+      ["ความเป็นส่วนตัวและ Beta", "ทุกอย่างทำงาน <strong>100% ในเบราว์เซอร์</strong> <strong>v002 · Beta</strong> รองรับครบ 18 ภาษาแล้ว รอทดสอบบนมือถือจริงก่อนเปิดรุ่นเต็ม"]
+    ]
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, uiMessages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const LANG_KEY = 'snap-polish.language';
+const PREFS_KEY = 'snap-polish.prefs';
+const PUBLIC_URL = 'https://peterkuo.github.io/snap-polish/';
+
+const GRADIENTS = [
+  { id: 'aura', stops: ['#4F46E5', '#EC4899', '#F59E0B'], angle: 135 },
+  { id: 'indigo', stops: ['#0F172A', '#312E81', '#4F46E5'], angle: 135 },
+  { id: 'sunset', stops: ['#F97316', '#EC4899', '#8B5CF6'], angle: 135 },
+  { id: 'mint', stops: ['#059669', '#06B6D4', '#3B82F6'], angle: 135 },
+  { id: 'rose', stops: ['#E11D48', '#FB7185', '#FBBF24'], angle: 135 },
+  { id: 'carbon', stops: ['#1E293B', '#334155', '#0F172A'], angle: 135 },
+  { id: 'white', stops: ['#F8FAFC', '#E2E8F0'], angle: 180 },
+  { id: 'transparent', stops: null, angle: 0 }
+];
+
+const DEFAULT_PREFS = {
+  gradientId: 'aura',
+  strength: 14,
+  padding: 56,
+  radius: 14,
+  shadow: 65,
+  macosFrame: true,
+  windowTitle: 'console.acme-cloud.io — Production'
+};
+
+function loadPrefs() {
+  try {
+    const raw = localStorage.getItem('archive:snap-polish:v002:' + PREFS_KEY);
+    if (!raw) return { ...DEFAULT_PREFS };
+    const p = JSON.parse(raw);
+    const validGrad = GRADIENTS.some(g => g.id === p.gradientId) ? p.gradientId : DEFAULT_PREFS.gradientId;
+    const clamp = (v, min, max, fallback) => Number.isFinite(Number(v)) ? Math.max(min, Math.min(max, Math.round(Number(v)))) : fallback;
+    return {
+      gradientId: validGrad,
+      strength: clamp(p.strength, 6, 28, DEFAULT_PREFS.strength),
+      padding: clamp(p.padding, 0, 110, DEFAULT_PREFS.padding),
+      radius: clamp(p.radius, 0, 32, DEFAULT_PREFS.radius),
+      shadow: clamp(p.shadow, 0, 100, DEFAULT_PREFS.shadow),
+      macosFrame: typeof p.macosFrame === 'boolean' ? p.macosFrame : DEFAULT_PREFS.macosFrame,
+      windowTitle: typeof p.windowTitle === 'string' ? p.windowTitle.slice(0, 80) : DEFAULT_PREFS.windowTitle
+    };
+  } catch {
+    return { ...DEFAULT_PREFS };
+  }
+}
+
+function savePrefs() {
+  try {
+    const payload = {
+      gradientId: state.gradientId,
+      strength: state.strength,
+      padding: state.padding,
+      radius: state.radius,
+      shadow: state.shadow,
+      macosFrame: state.macosFrame,
+      windowTitle: state.windowTitle
+    };
+    localStorage.setItem('archive:snap-polish:v002:' + PREFS_KEY, JSON.stringify(payload));
+  } catch {}
+}
+
+// Language setup following webapp-kit priority rules.
+const language = el('language');
+const dialog = document.querySelector('dialog');
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem('archive:snap-polish:v002:' + LANG_KEY)); } catch {}
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLangCode() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function getUi() {
+  const code = currentLangCode();
+  return uiMessages[code] || uiMessages.en;
+}
+
+// Render version + Beta + R042 plain-text attribution (non-interactive, selectable).
+const versionEl = el('version');
+versionEl.replaceChildren();
+const verNum = document.createElement('span');
+verNum.className = 'ver-num';
+verNum.textContent = RELEASE;
+const verBeta = document.createElement('span');
+verBeta.className = 'ver-beta';
+verBeta.textContent = ' · Beta';
+const verBy = document.createElement('span');
+verBy.className = 'ver-by';
+verBy.textContent = ' by TaiOne';
+versionEl.append(verNum, verBeta, verBy);
+
+const prefs = loadPrefs();
+const MAX_HISTORY = 60;
+const state = {
+  tool: 'mosaic',
+  gradientId: prefs.gradientId,
+  strength: prefs.strength,
+  padding: prefs.padding,
+  radius: prefs.radius,
+  shadow: prefs.shadow,
+  macosFrame: prefs.macosFrame,
+  windowTitle: prefs.windowTitle,
+  ops: [],
+  undoStack: [],
+  redoStack: [],
+  hasCustomImage: false,
+  isDrawing: false,
+  dragStart: null,
+  dragCurrent: null,
+  layout: { imgX: 0, imgY: 0, imgW: 0, imgH: 0, titleBarH: 38 }
+};
+
+function cloneOps(list) {
+  return list.map(op => ({ ...op }));
+}
+
+function pushUndoSnapshot() {
+  state.undoStack.push(cloneOps(state.ops));
+  if (state.undoStack.length > MAX_HISTORY) state.undoStack.shift();
+  state.redoStack = [];
+}
+
+function canSafelyReload() {
+  return state.ops.length === 0 && !state.hasCustomImage;
+}
+
+// DOM references
+const mainCanvas = el('mainCanvas');
+const mainCtx = mainCanvas.getContext('2d');
+const stageArea = el('stageArea');
+const gradientGrid = el('gradientGrid');
+const bgNameLabel = el('bgNameLabel');
+const rangeStrength = el('rangeStrength');
+const rangePadding = el('rangePadding');
+const rangeRadius = el('rangeRadius');
+const rangeShadow = el('rangeShadow');
+const valStrength = el('valStrength');
+const valPadding = el('valPadding');
+const valRadius = el('valRadius');
+const valShadow = el('valShadow');
+const toggleMacos = el('toggleMacos');
+const switchMacos = el('switchMacos');
+const windowTitleInput = el('windowTitleInput');
+const btnUndo = el('btnUndo');
+const btnRedo = el('btnRedo');
+const btnClearOps = el('btnClearOps');
+const btnUpload = el('btnUpload');
+const fileInput = el('fileInput');
+const btnCopy = el('btnCopy');
+const btnShare = el('btnShare');
+const btnShareLink = el('btnShareLink');
+const btnDownload = el('btnDownload');
+const btnResetDemo = el('btnResetDemo');
+const toolHintText = el('toolHintText');
+const statRedacts = el('statRedacts');
+const statMarks = el('statMarks');
+const statSize = el('statSize');
+const toastContainer = el('toastContainer');
+const helpContent = el('helpContent');
+
+// Offscreen source & working canvases
+const sourceCanvas = document.createElement('canvas');
+const sourceCtx = sourceCanvas.getContext('2d');
+const workCanvas = document.createElement('canvas');
+const workCtx = workCanvas.getContext('2d');
+
+function showToast(msg) {
+  toastContainer.replaceChildren();
+  const node = document.createElement('div');
+  node.className = 'toast';
+  node.textContent = msg;
+  toastContainer.appendChild(node);
+  setTimeout(() => {
+    node.style.opacity = '0';
+    node.style.transform = 'translateY(-6px)';
+    setTimeout(() => node.remove(), 220);
+  }, 2400);
+}
+
+function roundRectPath(ctx, x, y, w, h, r) {
+  const radius = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.arcTo(x + w, y, x + w, y + h, radius);
+  ctx.arcTo(x + w, y + h, x, y + h, radius);
+  ctx.arcTo(x, y + h, x, y, radius);
+  ctx.arcTo(x, y, x + w, y, radius);
+  ctx.closePath();
+}
+
+// Re-number step badges sequentially after undo/ops edits.
+function renumberSteps() {
+  let n = 1;
+  for (const op of state.ops) {
+    if (op.type === 'step') op.stepNum = n++;
+  }
+}
+
+// Built-in SaaS confidential demo screenshot (100% Canvas-rendered, zero external images).
+function buildDemoScreenshot() {
+  const W = 960;
+  const H = 590;
+  sourceCanvas.width = W;
+  sourceCanvas.height = H;
+  const ctx = sourceCtx;
+
+  ctx.fillStyle = '#0D1117';
+  ctx.fillRect(0, 0, W, H);
+
+  // Left sidebar
+  ctx.fillStyle = '#111622';
+  ctx.fillRect(0, 0, 196, H);
+  ctx.strokeStyle = 'rgba(255,255,255,0.07)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(196.5, 0);
+  ctx.lineTo(196.5, H);
+  ctx.stroke();
+
+  const logoGrad = ctx.createLinearGradient(20, 22, 46, 48);
+  logoGrad.addColorStop(0, '#6366F1');
+  logoGrad.addColorStop(1, '#06B6D4');
+  roundRectPath(ctx, 20, 22, 26, 26, 7);
+  ctx.fillStyle = logoGrad;
+  ctx.fill();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = 'bold 14px system-ui, sans-serif';
+  ctx.fillText('A', 28, 40);
+  ctx.font = '700 15px system-ui, sans-serif';
+  ctx.fillText('Acme Cloud', 56, 40);
+
+  const navItems = [
+    { label: 'Overview', active: true },
+    { label: 'API Keys & Secrets', active: false },
+    { label: 'Revenue Analytics', active: false },
+    { label: 'Billing & Cards', active: false },
+    { label: 'Team Members', active: false }
+  ];
+  navItems.forEach((item, i) => {
+    const y = 76 + i * 38;
+    if (item.active) {
+      roundRectPath(ctx, 12, y, 172, 32, 8);
+      ctx.fillStyle = 'rgba(99, 102, 241, 0.16)';
+      ctx.fill();
+      ctx.fillStyle = '#A5B4FC';
+      ctx.font = '600 12.5px system-ui, sans-serif';
+    } else {
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = '500 12.5px system-ui, sans-serif';
+    }
+    ctx.fillText(item.label, 28, y + 20);
+  });
+
+  // Bottom user card
+  roundRectPath(ctx, 14, H - 72, 168, 56, 10);
+  ctx.fillStyle = 'rgba(255,255,255,0.04)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.07)';
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(34, H - 44, 13, 0, Math.PI * 2);
+  ctx.fillStyle = '#4F46E5';
+  ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.font = '700 11px system-ui, sans-serif';
+  ctx.fillText('AC', 26, H - 40);
+  ctx.fillStyle = '#F8FAFC';
+  ctx.font = '600 11.5px system-ui, sans-serif';
+  ctx.fillText('Alex Chen (Admin)', 54, H - 48);
+  ctx.fillStyle = '#F43F5E';
+  ctx.font = '500 10.5px ui-monospace, monospace';
+  ctx.fillText('alex@acme-corp.io', 54, H - 32);
+
+  // Header
+  ctx.fillStyle = '#F8FAFC';
+  ctx.font = '700 20px system-ui, sans-serif';
+  ctx.fillText('Production Revenue & API Overview', 224, 44);
+  ctx.fillStyle = '#64748B';
+  ctx.font = '500 12px ui-monospace, monospace';
+  ctx.fillText('Workspace ID: org_948201_prod  ·  Region: ap-northeast-1', 224, 65);
+
+  roundRectPath(ctx, W - 112, 26, 86, 26, 999);
+  ctx.fillStyle = 'rgba(16, 185, 129, 0.14)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(16, 185, 129, 0.35)';
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(W - 95, 39, 4, 0, Math.PI * 2);
+  ctx.fillStyle = '#10B981';
+  ctx.fill();
+  ctx.fillStyle = '#34D399';
+  ctx.font = '700 11px system-ui, sans-serif';
+  ctx.fillText('LIVE MODE', W - 85, 43);
+
+  // KPI cards
+  const kpis = [
+    { title: 'Monthly Recurring Revenue', value: '$148,920.50', delta: '+24.8%', color: '#10B981' },
+    { title: 'Active Paid Teams', value: '3,842', delta: '+11.2%', color: '#6366F1' },
+    { title: 'API Requests (30d)', value: '12.48M', delta: '99.98% OK', color: '#06B6D4' }
+  ];
+  kpis.forEach((k, idx) => {
+    const x = 224 + idx * 242;
+    const y = 86;
+    roundRectPath(ctx, x, y, 228, 92, 12);
+    ctx.fillStyle = '#151B28';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.07)';
+    ctx.stroke();
+    ctx.fillStyle = '#94A3B8';
+    ctx.font = '500 11.5px system-ui, sans-serif';
+    ctx.fillText(k.title, x + 16, y + 26);
+    ctx.fillStyle = '#F8FAFC';
+    ctx.font = '700 23px system-ui, sans-serif';
+    ctx.fillText(k.value, x + 16, y + 60);
+    ctx.fillStyle = k.color;
+    ctx.font = '600 11.5px ui-monospace, monospace';
+    ctx.fillText(k.delta, x + 16, y + 80);
+  });
+
+  // Chart panel
+  const cx = 224, cy = 198, cw = 368, ch = 368;
+  roundRectPath(ctx, cx, cy, cw, ch, 14);
+  ctx.fillStyle = '#151B28';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.07)';
+  ctx.stroke();
+  ctx.fillStyle = '#F8FAFC';
+  ctx.font = '700 14px system-ui, sans-serif';
+  ctx.fillText('MRR Growth (Q1–Q4)', cx + 18, cy + 30);
+  ctx.fillStyle = '#64748B';
+  ctx.font = '500 11.5px system-ui, sans-serif';
+  ctx.fillText('Net revenue after payment fees', cx + 18, cy + 48);
+
+  for (let g = 0; g < 4; g++) {
+    const gy = cy + 95 + g * 60;
+    ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+    ctx.beginPath();
+    ctx.moveTo(cx + 18, gy);
+    ctx.lineTo(cx + cw - 18, gy);
+    ctx.stroke();
+  }
+
+  const pts = [
+    [cx + 26, cy + 290],
+    [cx + 80, cy + 258],
+    [cx + 134, cy + 268],
+    [cx + 188, cy + 210],
+    [cx + 242, cy + 185],
+    [cx + 296, cy + 132],
+    [cx + 344, cy + 104]
+  ];
+  const areaGrad = ctx.createLinearGradient(0, cy + 90, 0, cy + 320);
+  areaGrad.addColorStop(0, 'rgba(99, 102, 241, 0.36)');
+  areaGrad.addColorStop(1, 'rgba(99, 102, 241, 0.0)');
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+  ctx.lineTo(pts[pts.length - 1][0], cy + 315);
+  ctx.lineTo(pts[0][0], cy + 315);
+  ctx.closePath();
+  ctx.fillStyle = areaGrad;
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+  ctx.strokeStyle = '#818CF8';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  pts.forEach(([px, py]) => {
+    ctx.beginPath();
+    ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#0D1117';
+    ctx.fill();
+    ctx.strokeStyle = '#A5B4FC';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+  });
+
+  const months = ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  ctx.fillStyle = '#64748B';
+  ctx.font = '500 11px ui-monospace, monospace';
+  months.forEach((m, i) => ctx.fillText(m, pts[i][0] - 10, cy + 342));
+
+  // Confidential secrets panel (demo placeholder data only)
+  const rx = 608, ry = 198, rw = 328, rh = 368;
+  roundRectPath(ctx, rx, ry, rw, rh, 14);
+  ctx.fillStyle = '#151B28';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(244, 63, 94, 0.28)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  ctx.fillStyle = '#F8FAFC';
+  ctx.font = '700 14px system-ui, sans-serif';
+  ctx.fillText('Production Secrets & Billing', rx + 18, ry + 30);
+
+  roundRectPath(ctx, rx + rw - 92, ry + 14, 76, 22, 6);
+  ctx.fillStyle = 'rgba(244, 63, 94, 0.16)';
+  ctx.fill();
+  ctx.fillStyle = '#FB7185';
+  ctx.font = '700 10px ui-monospace, monospace';
+  ctx.fillText('SENSITIVE', rx + rw - 82, ry + 29);
+
+  ctx.fillStyle = '#94A3B8';
+  ctx.font = '600 11px system-ui, sans-serif';
+  ctx.fillText('LIVE SECRET API KEY (DEMO)', rx + 18, ry + 66);
+  roundRectPath(ctx, rx + 18, ry + 76, rw - 36, 40, 8);
+  ctx.fillStyle = '#0B0F19';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+  ctx.stroke();
+  ctx.fillStyle = '#FDE047';
+  ctx.font = '600 12.5px ui-monospace, monospace';
+  ctx.fillText('sk-demo-9482a7f3c8e1b09d4421', rx + 28, ry + 100);
+
+  ctx.fillStyle = '#94A3B8';
+  ctx.font = '600 11px system-ui, sans-serif';
+  ctx.fillText('WEBHOOK SIGNING SECRET (DEMO)', rx + 18, ry + 142);
+  roundRectPath(ctx, rx + 18, ry + 152, rw - 36, 40, 8);
+  ctx.fillStyle = '#0B0F19';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+  ctx.stroke();
+  ctx.fillStyle = '#38BDF8';
+  ctx.font = '600 12.5px ui-monospace, monospace';
+  ctx.fillText('whsec_demo_8f91c204e7b5a11d', rx + 28, ry + 176);
+
+  ctx.fillStyle = '#94A3B8';
+  ctx.font = '600 11px system-ui, sans-serif';
+  ctx.fillText('BILLING CONTACT & CARD (DEMO)', rx + 18, ry + 218);
+  roundRectPath(ctx, rx + 18, ry + 228, rw - 36, 74, 10);
+  ctx.fillStyle = 'rgba(255,255,255,0.03)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.07)';
+  ctx.stroke();
+  ctx.fillStyle = '#F8FAFC';
+  ctx.font = '600 12.5px ui-monospace, monospace';
+  ctx.fillText('alex.chen@acme-corp.example', rx + 28, ry + 254);
+  ctx.fillStyle = '#94A3B8';
+  ctx.font = '500 12px ui-monospace, monospace';
+  ctx.fillText('VISA  4242 •••• •••• 4242  (09/28)', rx + 28, ry + 282);
+
+  ctx.fillStyle = 'rgba(165, 180, 252, 0.78)';
+  ctx.font = '500 11.5px system-ui, sans-serif';
+  ctx.fillText('Tip: Drag over the yellow API key to redact →', rx + 18, ry + 340);
+}
+
+// Irreversible pixel-level mosaic overwrite (no CSS filter or reversible overlay).
+function applyPixelMosaic(ctx, x, y, w, h, blockSize) {
+  const rx = Math.max(0, Math.floor(x));
+  const ry = Math.max(0, Math.floor(y));
+  const rw = Math.min(ctx.canvas.width - rx, Math.ceil(w));
+  const rh = Math.min(ctx.canvas.height - ry, Math.ceil(h));
+  if (rw <= 1 || rh <= 1) return;
+
+  const imgData = ctx.getImageData(rx, ry, rw, rh);
+  const data = imgData.data;
+  const bs = Math.max(4, Math.round(blockSize));
+
+  for (let by = 0; by < rh; by += bs) {
+    for (let bx = 0; bx < rw; bx += bs) {
+      let r = 0, g = 0, b = 0, a = 0, count = 0;
+      const maxY = Math.min(by + bs, rh);
+      const maxX = Math.min(bx + bs, rw);
+
+      for (let py = by; py < maxY; py++) {
+        for (let px = bx; px < maxX; px++) {
+          const idx = (py * rw + px) * 4;
+          r += data[idx];
+          g += data[idx + 1];
+          b += data[idx + 2];
+          a += data[idx + 3];
+          count++;
+        }
+      }
+
+      const avgR = Math.round(r / count);
+      const avgG = Math.round(g / count);
+      const avgB = Math.round(b / count);
+      const avgA = Math.round(a / count);
+
+      for (let py = by; py < maxY; py++) {
+        for (let px = bx; px < maxX; px++) {
+          const idx = (py * rw + px) * 4;
+          data[idx] = avgR;
+          data[idx + 1] = avgG;
+          data[idx + 2] = avgB;
+          data[idx + 3] = avgA;
+        }
+      }
+    }
+  }
+  ctx.putImageData(imgData, rx, ry);
+}
+
+// Irreversible multi-pass downsample blur (works identically in Safari, Chrome, Firefox).
+function applyPixelBlur(ctx, x, y, w, h, strength) {
+  const rx = Math.max(0, Math.floor(x));
+  const ry = Math.max(0, Math.floor(y));
+  const rw = Math.min(ctx.canvas.width - rx, Math.ceil(w));
+  const rh = Math.min(ctx.canvas.height - ry, Math.ceil(h));
+  if (rw <= 2 || rh <= 2) return;
+
+  const scale = Math.max(4, Math.round(strength * 0.78));
+  const smallW = Math.max(2, Math.round(rw / scale));
+  const smallH = Math.max(2, Math.round(rh / scale));
+
+  const tmp = document.createElement('canvas');
+  tmp.width = smallW;
+  tmp.height = smallH;
+  const tctx = tmp.getContext('2d');
+  tctx.imageSmoothingEnabled = true;
+  tctx.drawImage(ctx.canvas, rx, ry, rw, rh, 0, 0, smallW, smallH);
+
+  const tmp2 = document.createElement('canvas');
+  tmp2.width = Math.max(2, Math.round(smallW * 0.75));
+  tmp2.height = Math.max(2, Math.round(smallH * 0.75));
+  const tctx2 = tmp2.getContext('2d');
+  tctx2.imageSmoothingEnabled = true;
+  tctx2.drawImage(tmp, 0, 0, smallW, smallH, 0, 0, tmp2.width, tmp2.height);
+
+  ctx.save();
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(tmp2, 0, 0, tmp2.width, tmp2.height, rx, ry, rw, rh);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+  ctx.fillRect(rx, ry, rw, rh);
+  ctx.restore();
+}
+
+// Irreversible solid pure-black overwrite (leaks zero text shape, length, or color).
+function applyPixelSolid(ctx, x, y, w, h) {
+  const rx = Math.max(0, Math.floor(x));
+  const ry = Math.max(0, Math.floor(y));
+  const rw = Math.min(ctx.canvas.width - rx, Math.ceil(w));
+  const rh = Math.min(ctx.canvas.height - ry, Math.ceil(h));
+  if (rw <= 0 || rh <= 0) return;
+  ctx.save();
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(rx, ry, rw, rh);
+  ctx.restore();
+}
+
+// High-contrast spotlight arrow callout (coordinates normalized to source image).
+function drawArrow(ctx, x1, y1, x2, y2, isPreview = false) {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const len = Math.hypot(dx, dy);
+  if (len < 4) return;
+  const angle = Math.atan2(dy, dx);
+  const headLen = Math.min(26, Math.max(15, len * 0.28));
+  const headAngle = Math.PI / 6.2;
+  const tipX = x2;
+  const tipY = y2;
+  const leftX = tipX - headLen * Math.cos(angle - headAngle);
+  const leftY = tipY - headLen * Math.sin(angle - headAngle);
+  const rightX = tipX - headLen * Math.cos(angle + headAngle);
+  const rightY = tipY - headLen * Math.sin(angle + headAngle);
+  const shaftEndX = tipX - (headLen * 0.65) * Math.cos(angle);
+  const shaftEndY = tipY - (headLen * 0.65) * Math.sin(angle);
+
+  ctx.save();
+  if (isPreview) {
+    ctx.globalAlpha = 0.85;
+  } else {
+    ctx.shadowColor = 'rgba(244, 63, 94, 0.52)';
+    ctx.shadowBlur = 12;
+    ctx.shadowOffsetY = 2;
+  }
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#FFFFFF';
+  ctx.lineWidth = 7.5;
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(shaftEndX, shaftEndY);
+  ctx.stroke();
+
+  ctx.strokeStyle = '#F43F5E';
+  ctx.lineWidth = 4.2;
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(shaftEndX, shaftEndY);
+  ctx.stroke();
+
+  ctx.fillStyle = '#F43F5E';
+  ctx.strokeStyle = '#FFFFFF';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(tipX, tipY);
+  ctx.lineTo(leftX, leftY);
+  ctx.lineTo(rightX, rightY);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
+function render(options = { forExport: false }) {
+  const imgW = sourceCanvas.width;
+  const imgH = sourceCanvas.height;
+  const pad = state.padding;
+  const titleH = state.macosFrame ? 38 : 0;
+  const cardW = imgW;
+  const cardH = imgH + titleH;
+  const totalW = cardW + pad * 2;
+  const totalH = cardH + pad * 2;
+
+  if (!options.forExport) {
+    state.layout = { imgX: pad, imgY: pad + titleH, imgW, imgH, titleBarH: titleH };
+  }
+
+  const targetCanvas = options.forExport ? document.createElement('canvas') : mainCanvas;
+  targetCanvas.width = totalW;
+  targetCanvas.height = totalH;
+  const ctx = targetCanvas.getContext('2d');
+
+  // 1. Background
+  const gradObj = GRADIENTS.find(g => g.id === state.gradientId) || GRADIENTS[0];
+  if (gradObj.stops) {
+    const rad = (gradObj.angle * Math.PI) / 180;
+    const x1 = totalW / 2 - (Math.cos(rad) * totalW) / 2;
+    const y1 = totalH / 2 - (Math.sin(rad) * totalH) / 2;
+    const x2 = totalW / 2 + (Math.cos(rad) * totalW) / 2;
+    const y2 = totalH / 2 + (Math.sin(rad) * totalH) / 2;
+    const g = ctx.createLinearGradient(x1, y1, x2, y2);
+    gradObj.stops.forEach((c, i) => g.addColorStop(i / (gradObj.stops.length - 1), c));
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, totalW, totalH);
+  } else if (!options.forExport) {
+    const sq = 16;
+    for (let y = 0; y < totalH; y += sq) {
+      for (let x = 0; x < totalW; x += sq) {
+        ctx.fillStyle = ((x / sq + y / sq) % 2 === 0) ? '#1B202E' : '#252C3D';
+        ctx.fillRect(x, y, sq, sq);
+      }
+    }
+  }
+
+  // 2. Redacted working copy (true pixel overwrite)
+  workCanvas.width = imgW;
+  workCanvas.height = imgH;
+  workCtx.clearRect(0, 0, imgW, imgH);
+  workCtx.drawImage(sourceCanvas, 0, 0);
+
+  for (const op of state.ops) {
+    if (op.type === 'mosaic') applyPixelMosaic(workCtx, op.x, op.y, op.w, op.h, op.strength);
+    else if (op.type === 'blur') applyPixelBlur(workCtx, op.x, op.y, op.w, op.h, op.strength);
+    else if (op.type === 'solid') applyPixelSolid(workCtx, op.x, op.y, op.w, op.h);
+  }
+
+  // 3. Card shadow
+  const cardX = pad;
+  const cardY = pad;
+  const radius = state.radius;
+
+  if (state.shadow > 0) {
+    ctx.save();
+    const alpha = (state.shadow / 100) * 0.62;
+    ctx.shadowColor = `rgba(0, 0, 0, ${alpha.toFixed(2)})`;
+    ctx.shadowBlur = 18 + (state.shadow / 100) * 52;
+    ctx.shadowOffsetX = 0;
+    ctx.shadowOffsetY = 10 + (state.shadow / 100) * 26;
+    roundRectPath(ctx, cardX, cardY, cardW, cardH, radius);
+    ctx.fillStyle = '#0D1117';
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // 4. Clipped window frame + redacted image
+  ctx.save();
+  roundRectPath(ctx, cardX, cardY, cardW, cardH, radius);
+  ctx.clip();
+
+  if (state.macosFrame) {
+    const tbGrad = ctx.createLinearGradient(0, cardY, 0, cardY + titleH);
+    tbGrad.addColorStop(0, '#222837');
+    tbGrad.addColorStop(1, '#181D29');
+    ctx.fillStyle = tbGrad;
+    ctx.fillRect(cardX, cardY, cardW, titleH);
+
+    const dotY = cardY + titleH / 2;
+    ['#FF5F56', '#FFBD2E', '#27C93F'].forEach((col, i) => {
+      ctx.beginPath();
+      ctx.arc(cardX + 20 + i * 20, dotY, 6, 0, Math.PI * 2);
+      ctx.fillStyle = col;
+      ctx.fill();
+    });
+
+    const pillW = Math.min(380, cardW - 160);
+    if (pillW > 80 && state.windowTitle.trim()) {
+      const pillX = cardX + (cardW - pillW) / 2;
+      roundRectPath(ctx, pillX, cardY + 7, pillW, 24, 7);
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+      ctx.fill();
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = '500 12px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(state.windowTitle.slice(0, 48), cardX + cardW / 2, dotY + 0.5);
+      ctx.textAlign = 'start';
+      ctx.textBaseline = 'alphabetic';
+    }
+
+    ctx.fillStyle = 'rgba(255,255,255,0.08)';
+    ctx.fillRect(cardX, cardY + titleH - 1, cardW, 1);
+  }
+
+  ctx.drawImage(workCanvas, cardX, cardY + titleH);
+  ctx.restore();
+
+  // Glass border
+  ctx.save();
+  roundRectPath(ctx, cardX + 0.5, cardY + 0.5, cardW - 1, cardH - 1, radius);
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.restore();
+
+  // 5. Spotlight callouts (normalized to image coordinates)
+  ctx.save();
+  ctx.translate(pad, pad + titleH);
+  for (const op of state.ops) {
+    if (op.type === 'box') {
+      ctx.save();
+      ctx.shadowColor = 'rgba(244, 63, 94, 0.55)';
+      ctx.shadowBlur = 12;
+      ctx.strokeStyle = '#F43F5E';
+      ctx.lineWidth = 3.5;
+      roundRectPath(ctx, op.x, op.y, op.w, op.h, 6);
+      ctx.stroke();
+      ctx.restore();
+    } else if (op.type === 'arrow') {
+      drawArrow(ctx, op.x1, op.y1, op.x2, op.y2, false);
+    } else if (op.type === 'step') {
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetY = 3;
+      const r = 17;
+      ctx.beginPath();
+      ctx.arc(op.x, op.y, r, 0, Math.PI * 2);
+      const bg = ctx.createLinearGradient(op.x - r, op.y - r, op.x + r, op.y + r);
+      bg.addColorStop(0, '#F43F5E');
+      bg.addColorStop(1, '#E11D48');
+      ctx.fillStyle = bg;
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.stroke();
+      ctx.shadowColor = 'transparent';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 15px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(op.stepNum), op.x, op.y + 1);
+      ctx.restore();
+    }
+  }
+
+  // 6. Live drag preview
+  if (!options.forExport && state.isDrawing && state.dragStart && state.dragCurrent) {
+    ctx.save();
+    if (state.tool === 'arrow') {
+      drawArrow(ctx, state.dragStart.x, state.dragStart.y, state.dragCurrent.x, state.dragCurrent.y, true);
+    } else {
+      const x = Math.min(state.dragStart.x, state.dragCurrent.x);
+      const y = Math.min(state.dragStart.y, state.dragCurrent.y);
+      const w = Math.abs(state.dragCurrent.x - state.dragStart.x);
+      const h = Math.abs(state.dragCurrent.y - state.dragStart.y);
+      if (state.tool === 'box') {
+        ctx.strokeStyle = '#F43F5E';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([6, 4]);
+        roundRectPath(ctx, x, y, w, h, 6);
+        ctx.stroke();
+      } else if (state.tool === 'solid') {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.88)';
+        ctx.strokeStyle = '#F8FAFC';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 4]);
+        ctx.fillRect(x, y, w, h);
+        ctx.strokeRect(x, y, w, h);
+      } else {
+        ctx.fillStyle = 'rgba(99, 102, 241, 0.22)';
+        ctx.strokeStyle = '#818CF8';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 4]);
+        ctx.fillRect(x, y, w, h);
+        ctx.strokeRect(x, y, w, h);
+      }
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+
+  if (!options.forExport) updateStats(totalW, totalH);
+  return targetCanvas;
+}
+
+function updateStats(w, h) {
+  const ui = getUi();
+  const redacts = state.ops.filter(o => o.type === 'mosaic' || o.type === 'blur' || o.type === 'solid').length;
+  const marks = state.ops.filter(o => o.type === 'box' || o.type === 'arrow' || o.type === 'step').length;
+  statRedacts.textContent = `${ui.statRedacts}: ${redacts}`;
+  statMarks.textContent = `${ui.statMarks}: ${marks}`;
+  statSize.textContent = `${w}×${h}`;
+  btnUndo.disabled = state.undoStack.length === 0;
+  btnRedo.disabled = state.redoStack.length === 0;
+  btnClearOps.disabled = state.ops.length === 0;
+}
+
+// Pointer mapping normalized to source image pixels.
+function getImageCoords(evt) {
+  const rect = mainCanvas.getBoundingClientRect();
+  if (!rect.width || !rect.height) return { x: 0, y: 0, inside: false };
+  const scaleX = mainCanvas.width / rect.width;
+  const scaleY = mainCanvas.height / rect.height;
+  const ix = (evt.clientX - rect.left) * scaleX - state.layout.imgX;
+  const iy = (evt.clientY - rect.top) * scaleY - state.layout.imgY;
+  return {
+    x: Math.max(0, Math.min(state.layout.imgW, ix)),
+    y: Math.max(0, Math.min(state.layout.imgH, iy)),
+    inside: ix >= -8 && iy >= -8 && ix <= state.layout.imgW + 8 && iy <= state.layout.imgH + 8
+  };
+}
+
+mainCanvas.addEventListener('pointerdown', e => {
+  const pt = getImageCoords(e);
+  if (!pt.inside) return;
+
+  if (state.tool === 'step') {
+    pushUndoSnapshot();
+    const nextNum = state.ops.filter(o => o.type === 'step').length + 1;
+    state.ops.push({ type: 'step', x: pt.x, y: pt.y, stepNum: nextNum });
+    render();
+    return;
+  }
+
+  try { mainCanvas.setPointerCapture(e.pointerId); } catch {}
+  state.isDrawing = true;
+  state.dragStart = { x: pt.x, y: pt.y };
+  state.dragCurrent = { x: pt.x, y: pt.y };
+  render();
+});
+
+mainCanvas.addEventListener('pointermove', e => {
+  if (!state.isDrawing) return;
+  const pt = getImageCoords(e);
+  state.dragCurrent = { x: pt.x, y: pt.y };
+  render();
+});
+
+function finishDrag() {
+  if (!state.isDrawing) return;
+  const start = state.dragStart;
+  const end = state.dragCurrent;
+  state.isDrawing = false;
+  state.dragStart = null;
+  state.dragCurrent = null;
+  if (state.tool === 'arrow') {
+    if (Math.hypot(end.x - start.x, end.y - start.y) >= 10) {
+      pushUndoSnapshot();
+      state.ops.push({ type: 'arrow', x1: start.x, y1: start.y, x2: end.x, y2: end.y });
+    }
+  } else {
+    const x = Math.min(start.x, end.x);
+    const y = Math.min(start.y, end.y);
+    const w = Math.abs(end.x - start.x);
+    const h = Math.abs(end.y - start.y);
+    if (w >= 6 && h >= 6) {
+      pushUndoSnapshot();
+      state.ops.push({ type: state.tool, x, y, w, h, strength: state.strength });
+    }
+  }
+  render();
+}
+
+mainCanvas.addEventListener('pointerup', finishDrag);
+mainCanvas.addEventListener('pointercancel', finishDrag);
+
+function loadImageFromBlob(blob) {
+  const url = URL.createObjectURL(blob);
+  const img = new Image();
+  img.onload = () => {
+    const maxDim = 2400;
+    let w = img.naturalWidth;
+    let h = img.naturalHeight;
+    if (w > maxDim || h > maxDim) {
+      const ratio = Math.min(maxDim / w, maxDim / h);
+      w = Math.round(w * ratio);
+      h = Math.round(h * ratio);
+    }
+    sourceCanvas.width = w;
+    sourceCanvas.height = h;
+    sourceCtx.clearRect(0, 0, w, h);
+    sourceCtx.drawImage(img, 0, 0, w, h);
+    URL.revokeObjectURL(url);
+    state.ops = [];
+    state.undoStack = [];
+    state.redoStack = [];
+    state.hasCustomImage = true;
+    render();
+    showToast(getUi().toastLoaded);
+  };
+  img.onerror = () => {
+    URL.revokeObjectURL(url);
+    showToast(getUi().toastLoadError);
+  };
+  img.src = url;
+}
+
+window.addEventListener('paste', e => {
+  if (document.activeElement === windowTitleInput) return;
+  const items = e.clipboardData && e.clipboardData.items;
+  if (!items) return;
+  for (const item of items) {
+    if (item.type.startsWith('image/')) {
+      e.preventDefault();
+      const file = item.getAsFile();
+      if (file) loadImageFromBlob(file);
+      return;
+    }
+  }
+});
+
+stageArea.addEventListener('dragover', e => {
+  e.preventDefault();
+  stageArea.classList.add('drag-over');
+});
+stageArea.addEventListener('dragleave', e => {
+  if (!stageArea.contains(e.relatedTarget)) stageArea.classList.remove('drag-over');
+});
+stageArea.addEventListener('drop', e => {
+  e.preventDefault();
+  stageArea.classList.remove('drag-over');
+  const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+  if (!file) return;
+  if (file.type.startsWith('image/')) loadImageFromBlob(file);
+  else showToast(getUi().toastLoadError);
+});
+
+btnUpload.addEventListener('click', () => fileInput.click());
+fileInput.addEventListener('change', () => {
+  if (fileInput.files && fileInput.files[0]) {
+    const file = fileInput.files[0];
+    if (file.type.startsWith('image/')) loadImageFromBlob(file);
+    else showToast(getUi().toastLoadError);
+    fileInput.value = '';
+  }
+});
+
+function exportFilename() {
+  const d = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  return `snappolish-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.png`;
+}
+
+function canvasToBlob(canvas) {
+  return new Promise(resolve => {
+    if (canvas.toBlob) canvas.toBlob(blob => resolve(blob), 'image/png');
+    else resolve(null);
+  });
+}
+
+async function triggerDownload(canvas) {
+  const blob = await canvasToBlob(canvas);
+  const link = document.createElement('a');
+  link.download = exportFilename();
+  if (blob) {
+    const url = URL.createObjectURL(blob);
+    link.href = url;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } else {
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  }
+}
+
+btnDownload.addEventListener('click', async () => {
+  const exp = render({ forExport: true });
+  await triggerDownload(exp);
+  showToast(getUi().toastDownloaded);
+});
+
+async function copyToClipboard() {
+  const exp = render({ forExport: true });
+  try {
+    if (!navigator.clipboard || typeof ClipboardItem === 'undefined') {
+      throw new Error('ClipboardItem unsupported');
+    }
+    const blob = await canvasToBlob(exp);
+    if (!blob) throw new Error('toBlob failed');
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+    showToast(getUi().toastCopied);
+  } catch {
+    await triggerDownload(exp);
+    showToast(getUi().toastCopyFallback);
+  }
+}
+
+btnCopy.addEventListener('click', copyToClipboard);
+
+async function shareToolLink() {
+  const shareUrl = PUBLIC_URL;
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: 'SnapPolish + Redact', url: shareUrl });
+      return;
+    }
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(shareUrl);
+      showToast(getUi().toastSharedLink);
+      return;
+    }
+    showToast(shareUrl);
+  } catch {
+    showToast(getUi().toastShareFailed);
+  }
+}
+
+async function shareOutputOrLink() {
+  try {
+    const exp = render({ forExport: true });
+    const blob = await canvasToBlob(exp);
+    if (blob && typeof File !== 'undefined' && navigator.canShare) {
+      const file = new File([blob], exportFilename(), { type: 'image/png' });
+      if (navigator.canShare({ files: [file] })) {
+        await navigator.share({ title: 'SnapPolish + Redact', files: [file] });
+        showToast(getUi().toastSharedImg);
+        return;
+      }
+    }
+  } catch (err) {
+    if (err && err.name === 'AbortError') return;
+  }
+  await shareToolLink();
+}
+
+btnShare.addEventListener('click', shareOutputOrLink);
+btnShareLink.addEventListener('click', shareToolLink);
+
+function selectTool(toolName) {
+  state.tool = toolName;
+  document.querySelectorAll('.tool-btn[data-tool]').forEach(btn => {
+    const active = btn.dataset.tool === toolName;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+  });
+  mainCanvas.style.cursor = toolName === 'step' ? 'pointer' : 'crosshair';
+  updateToolHint();
+}
+
+function updateToolHint() {
+  const ui = getUi();
+  const map = {
+    mosaic: ui.hintMosaic,
+    blur: ui.hintBlur,
+    solid: ui.hintSolid,
+    box: ui.hintBox,
+    arrow: ui.hintArrow,
+    step: ui.hintStep
+  };
+  toolHintText.textContent = map[state.tool];
+}
+
+document.querySelectorAll('.tool-btn[data-tool]').forEach(btn => {
+  btn.addEventListener('click', () => selectTool(btn.dataset.tool));
+});
+
+function performUndo() {
+  if (state.undoStack.length === 0) return;
+  state.redoStack.push(cloneOps(state.ops));
+  state.ops = state.undoStack.pop();
+  renumberSteps();
+  render();
+}
+
+function performRedo() {
+  if (state.redoStack.length === 0) return;
+  state.undoStack.push(cloneOps(state.ops));
+  state.ops = state.redoStack.pop();
+  renumberSteps();
+  render();
+}
+
+btnUndo.addEventListener('click', performUndo);
+btnRedo.addEventListener('click', performRedo);
+
+btnClearOps.addEventListener('click', () => {
+  if (state.ops.length > 0) {
+    pushUndoSnapshot();
+    state.ops = [];
+    render();
+    showToast(getUi().toastCleared);
+  }
+});
+
+btnResetDemo.addEventListener('click', () => {
+  buildDemoScreenshot();
+  state.ops = [];
+  state.undoStack = [];
+  state.redoStack = [];
+  state.hasCustomImage = false;
+  render();
+  showToast(getUi().toastDemoRestored);
+});
+
+function buildSwatches() {
+  const ui = getUi();
+  gradientGrid.replaceChildren();
+  GRADIENTS.forEach(g => {
+    const label = ui.gradNames[g.id] || g.id;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'swatch' + (g.id === state.gradientId ? ' active' : '');
+    btn.title = label;
+    btn.setAttribute('aria-label', label);
+    btn.setAttribute('aria-pressed', g.id === state.gradientId ? 'true' : 'false');
+    if (g.stops) btn.style.background = `linear-gradient(${g.angle}deg, ${g.stops.join(', ')})`;
+    else btn.classList.add('swatch-transparent');
+    btn.addEventListener('click', () => {
+      state.gradientId = g.id;
+      gradientGrid.querySelectorAll('.swatch').forEach(s => {
+        s.classList.remove('active');
+        s.setAttribute('aria-pressed', 'false');
+      });
+      btn.classList.add('active');
+      btn.setAttribute('aria-pressed', 'true');
+      bgNameLabel.textContent = label;
+      savePrefs();
+      render();
+    });
+    gradientGrid.appendChild(btn);
+  });
+  const current = GRADIENTS.find(g => g.id === state.gradientId) || GRADIENTS[0];
+  bgNameLabel.textContent = ui.gradNames[current.id] || current.id;
+}
+
+function syncControlsFromState() {
+  rangeStrength.value = String(state.strength);
+  valStrength.textContent = `${state.strength}px`;
+  rangePadding.value = String(state.padding);
+  valPadding.textContent = `${state.padding}px`;
+  rangeRadius.value = String(state.radius);
+  valRadius.textContent = `${state.radius}px`;
+  rangeShadow.value = String(state.shadow);
+  valShadow.textContent = `${state.shadow}%`;
+  toggleMacos.setAttribute('aria-checked', state.macosFrame ? 'true' : 'false');
+  switchMacos.classList.toggle('on', state.macosFrame);
+  windowTitleInput.style.display = state.macosFrame ? 'block' : 'none';
+  windowTitleInput.value = state.windowTitle;
+}
+
+rangeStrength.addEventListener('input', () => {
+  state.strength = Number(rangeStrength.value);
+  valStrength.textContent = `${state.strength}px`;
+  savePrefs();
+});
+
+rangePadding.addEventListener('input', () => {
+  state.padding = Number(rangePadding.value);
+  valPadding.textContent = `${state.padding}px`;
+  savePrefs();
+  render();
+});
+
+rangeRadius.addEventListener('input', () => {
+  state.radius = Number(rangeRadius.value);
+  valRadius.textContent = `${state.radius}px`;
+  savePrefs();
+  render();
+});
+
+rangeShadow.addEventListener('input', () => {
+  state.shadow = Number(rangeShadow.value);
+  valShadow.textContent = `${state.shadow}%`;
+  savePrefs();
+  render();
+});
+
+toggleMacos.addEventListener('click', () => {
+  state.macosFrame = !state.macosFrame;
+  toggleMacos.setAttribute('aria-checked', state.macosFrame ? 'true' : 'false');
+  switchMacos.classList.toggle('on', state.macosFrame);
+  windowTitleInput.style.display = state.macosFrame ? 'block' : 'none';
+  savePrefs();
+  render();
+});
+
+windowTitleInput.addEventListener('input', () => {
+  state.windowTitle = windowTitleInput.value;
+  savePrefs();
+  render();
+});
+
+window.addEventListener('keydown', e => {
+  if (dialog.open) return;
+  if (document.activeElement === windowTitleInput || document.activeElement === language) return;
+  const mod = e.ctrlKey || e.metaKey;
+  const key = e.key.toLowerCase();
+  if (mod && key === 'z' && !e.shiftKey) {
+    e.preventDefault();
+    performUndo();
+  } else if (mod && (key === 'y' || (key === 'z' && e.shiftKey))) {
+    e.preventDefault();
+    performRedo();
+  } else if (mod && key === 'c') {
+    const sel = window.getSelection();
+    if (!sel || sel.toString().length === 0) {
+      e.preventDefault();
+      copyToClipboard();
+    }
+  } else if (!mod && !e.altKey) {
+    if (e.key === '1') selectTool('mosaic');
+    else if (e.key === '2') selectTool('blur');
+    else if (e.key === '3') selectTool('solid');
+    else if (e.key === '4') selectTool('box');
+    else if (e.key === '5') selectTool('arrow');
+    else if (e.key === '6') selectTool('step');
+  }
+});
+
+function renderHelpSections(ui) {
+  helpContent.replaceChildren();
+  for (const [heading, bodyHtml] of ui.helpHtml) {
+    const p = document.createElement('p');
+    const title = document.createElement('strong');
+    title.textContent = heading + ' ';
+    p.appendChild(title);
+    const span = document.createElement('span');
+    span.innerHTML = bodyHtml;
+    p.appendChild(span);
+    helpContent.appendChild(p);
+  }
+}
+
+function translate() {
+  const code = currentLangCode();
+  const t = messages[code];
+  const ui = getUi();
+  document.documentElement.lang = code;
+  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+  document.title = ui.pageTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) el(id).setAttribute('aria-label', t[id]);
+  for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+  for (const node of document.querySelectorAll('[data-ui]')) {
+    const key = node.dataset.ui;
+    if (ui[key]) node.textContent = ui[key];
+  }
+  btnUndo.setAttribute('aria-label', ui.undo);
+  btnUndo.title = `${ui.undo} (Ctrl+Z)`;
+  btnRedo.setAttribute('aria-label', ui.redo);
+  btnRedo.title = `${ui.redo} (Ctrl+Y)`;
+  btnClearOps.setAttribute('aria-label', ui.clearOps);
+  btnClearOps.title = ui.clearOps;
+  btnShare.setAttribute('aria-label', ui.share);
+  btnShare.title = ui.share;
+  const moreAppsLink = document.querySelector('.more-apps');
+  if (moreAppsLink) moreAppsLink.setAttribute('aria-label', ui.moreAppsAria);
+  stageArea.setAttribute('data-drop-hint', ui.dropHint);
+  renderHelpSections(ui);
+  buildSwatches();
+  updateToolHint();
+  render();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem('archive:snap-polish:v002:' + LANG_KEY, choice);
+    else localStorage.removeItem('archive:snap-polish:v002:' + LANG_KEY);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+// Expose read-only inspection helper for verification scripts without side effects.
+window.__snapPolishDebug = () => ({
+  release: RELEASE,
+  ops: state.ops.length,
+  undoCount: state.undoStack.length,
+  redoCount: state.redoStack.length,
+  tool: state.tool,
+  gradientId: state.gradientId,
+  padding: state.padding,
+  radius: state.radius,
+  shadow: state.shadow,
+  macosFrame: state.macosFrame,
+  canvasSize: [mainCanvas.width, mainCanvas.height]
+});
+
+buildDemoScreenshot();
+syncControlsFromState();
+translate();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'snap-polish-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown', event => {
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+      event.ctrlKey === event.metaKey || event.key.toLowerCase() !== 's') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>

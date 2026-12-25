@@ -25,7 +25,8 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 
   function report(key) {
     status.dataset.text = key;
-    status.textContent = messages[document.documentElement.lang][key];
+    const dict = messages[document.documentElement.lang] || messages.en;
+    status.textContent = dict[key];
   }
 
   if (!workers.controller) {

@@ -3,6 +3,7 @@
 const el = id => document.getElementById(id);
 const LANG_KEY = 'snap-polish.language';
 const PREFS_KEY = 'snap-polish.prefs';
+const PREFS_SCHEMA_VERSION = 1;
 const PUBLIC_URL = 'https://peterkuo.github.io/snap-polish/';
 
 const GRADIENTS = [
@@ -30,7 +31,11 @@ function loadPrefs() {
   try {
     const raw = localStorage.getItem(PREFS_KEY);
     if (!raw) return { ...DEFAULT_PREFS };
-    const p = JSON.parse(raw);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return { ...DEFAULT_PREFS };
+    // Schema migration hook: preserve known fields safely across versions.
+    const schemaVer = Number.isInteger(parsed.schemaVersion) ? parsed.schemaVersion : 0;
+    const p = schemaVer <= PREFS_SCHEMA_VERSION ? parsed : { ...DEFAULT_PREFS };
     const validGrad = GRADIENTS.some(g => g.id === p.gradientId) ? p.gradientId : DEFAULT_PREFS.gradientId;
     const clamp = (v, min, max, fallback) => Number.isFinite(Number(v)) ? Math.max(min, Math.min(max, Math.round(Number(v)))) : fallback;
     return {
@@ -50,6 +55,7 @@ function loadPrefs() {
 function savePrefs() {
   try {
     const payload = {
+      schemaVersion: PREFS_SCHEMA_VERSION,
       gradientId: state.gradientId,
       strength: state.strength,
       padding: state.padding,
@@ -168,17 +174,19 @@ const sourceCtx = sourceCanvas.getContext('2d');
 const workCanvas = document.createElement('canvas');
 const workCtx = workCanvas.getContext('2d');
 
+let toastFadeTimer = null;
 function showToast(msg) {
+  if (toastFadeTimer) clearTimeout(toastFadeTimer);
   toastContainer.replaceChildren();
   const node = document.createElement('div');
   node.className = 'toast';
   node.textContent = msg;
   toastContainer.appendChild(node);
-  setTimeout(() => {
+  toastFadeTimer = setTimeout(() => {
     node.style.opacity = '0';
     node.style.transform = 'translateY(-6px)';
     setTimeout(() => node.remove(), 220);
-  }, 2400);
+  }, 1800);
 }
 
 function roundRectPath(ctx, x, y, w, h, r) {
@@ -1010,6 +1018,20 @@ async function copyToClipboard() {
 
 btnCopy.addEventListener('click', copyToClipboard);
 
+function fallbackCopyText(text) {
+  const area = document.createElement('textarea');
+  area.value = text;
+  area.setAttribute('readonly', '');
+  area.style.position = 'fixed';
+  area.style.opacity = '0';
+  document.body.appendChild(area);
+  area.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch {}
+  area.remove();
+  return ok;
+}
+
 async function shareToolLink() {
   const shareUrl = PUBLIC_URL;
   try {
@@ -1022,8 +1044,17 @@ async function shareToolLink() {
       showToast(getUi().toastSharedLink);
       return;
     }
+    if (fallbackCopyText(shareUrl)) {
+      showToast(getUi().toastSharedLink);
+      return;
+    }
     showToast(shareUrl);
-  } catch {
+  } catch (err) {
+    if (err && err.name === 'AbortError') return;
+    if (fallbackCopyText(shareUrl)) {
+      showToast(getUi().toastSharedLink);
+      return;
+    }
     showToast(getUi().toastShareFailed);
   }
 }
@@ -1204,6 +1235,13 @@ windowTitleInput.addEventListener('input', () => {
 });
 
 window.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && state.isDrawing) {
+    state.isDrawing = false;
+    state.dragStart = null;
+    state.dragCurrent = null;
+    render();
+    return;
+  }
   if (dialog.open) return;
   if (document.activeElement === windowTitleInput || document.activeElement === language) return;
   const mod = e.ctrlKey || e.metaKey;
@@ -1221,7 +1259,10 @@ window.addEventListener('keydown', e => {
       copyToClipboard();
     }
   } else if (!mod && !e.altKey) {
-    if (e.key === '1') selectTool('mosaic');
+    if (e.key === '?' || (e.key === '/' && e.shiftKey)) {
+      e.preventDefault();
+      dialog.showModal();
+    } else if (e.key === '1') selectTool('mosaic');
     else if (e.key === '2') selectTool('blur');
     else if (e.key === '3') selectTool('solid');
     else if (e.key === '4') selectTool('box');
@@ -1296,6 +1337,7 @@ el('help').onclick = () => dialog.showModal();
 // Expose read-only inspection helper for verification scripts without side effects.
 window.__snapPolishDebug = () => ({
   release: RELEASE,
+  schemaVersion: PREFS_SCHEMA_VERSION,
   ops: state.ops.length,
   undoCount: state.undoStack.length,
   redoCount: state.redoStack.length,
@@ -1307,6 +1349,72 @@ window.__snapPolishDebug = () => ({
   macosFrame: state.macosFrame,
   canvasSize: [mainCanvas.width, mainCanvas.height]
 });
+
+// Global error recovery escape hatch (silent during normal operation).
+let recoveryBanner = null;
+const RECOVERY_LABELS = {
+  en: ['Something unexpected happened. Your screenshot stays on this device.', 'Reset settings', 'Reload'],
+  'zh-TW': ['發生未預期錯誤，截圖仍保留在本機裝置。', '重設設定', '重新載入'],
+  'zh-CN': ['发生未预期错误，截图仍保留在本机设备。', '重设设置', '重新加载'],
+  ja: ['予期しないエラーが発生しました。画像は端末内に保持されます。', '設定をリセット', '再読み込み'],
+  ko: ['예기치 않은 오류가 발생했습니다. 스크린샷은 기기에 유지됩니다.', '설정 초기화', '새로고침']
+};
+
+function showErrorRecovery() {
+  if (recoveryBanner) return;
+  const code = document.documentElement.lang;
+  const [msg, resetText, reloadText] = RECOVERY_LABELS[code] || RECOVERY_LABELS.en;
+  const bar = document.createElement('div');
+  bar.className = 'error-recovery';
+  bar.setAttribute('role', 'alert');
+  const note = document.createElement('span');
+  note.textContent = msg;
+  const actions = document.createElement('div');
+  actions.className = 'error-recovery-actions';
+  const resetBtn = document.createElement('button');
+  resetBtn.type = 'button';
+  resetBtn.textContent = resetText;
+  resetBtn.onclick = () => {
+    try { localStorage.removeItem(PREFS_KEY); } catch {}
+    try { localStorage.removeItem(LANG_KEY); } catch {}
+    Object.assign(state, {
+      gradientId: DEFAULT_PREFS.gradientId,
+      strength: DEFAULT_PREFS.strength,
+      padding: DEFAULT_PREFS.padding,
+      radius: DEFAULT_PREFS.radius,
+      shadow: DEFAULT_PREFS.shadow,
+      macosFrame: DEFAULT_PREFS.macosFrame,
+      windowTitle: DEFAULT_PREFS.windowTitle,
+      ops: [],
+      undoStack: [],
+      redoStack: []
+    });
+    choice = null;
+    buildDemoScreenshot();
+    syncControlsFromState();
+    translate();
+    bar.remove();
+    recoveryBanner = null;
+  };
+  const reloadBtn = document.createElement('button');
+  reloadBtn.type = 'button';
+  reloadBtn.textContent = reloadText;
+  reloadBtn.onclick = () => {
+    if (location.protocol !== 'file:') location.assign(location.href);
+    else {
+      bar.remove();
+      recoveryBanner = null;
+      render();
+    }
+  };
+  actions.append(resetBtn, reloadBtn);
+  bar.append(note, actions);
+  document.body.appendChild(bar);
+  recoveryBanner = bar;
+}
+
+window.onerror = () => { showErrorRecovery(); return false; };
+window.addEventListener('unhandledrejection', () => { showErrorRecovery(); });
 
 buildDemoScreenshot();
 syncControlsFromState();

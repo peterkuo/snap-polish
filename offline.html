@@ -10,22 +10,34 @@
   <meta property="og:title" content="SnapPolish + Redact">
   <meta property="og:description" content="Beautify screenshots, overwrite sensitive pixels irreversibly, and strip EXIF metadata 100% locally in your browser.">
   <meta property="og:url" content="https://peterkuo.github.io/snap-polish/">
+  <meta property="og:image" content="https://peterkuo.github.io/snap-polish/icons/app-512.png">
+  <meta property="og:image:alt" content="SnapPolish + Redact">
   <title>SnapPolish</title>
   <meta name="robots" content="noindex">
   <style>
 :root {
-  --bg-base: #0F1117;
+  /* Shared webapp-kit design tokens */
+  --bg: #0F1117;
+  --surface: #161A24;
+  --ink: #F8FAFC;
+  --accent: #5548E6;
+  --line: rgba(255, 255, 255, 0.10);
+  --radius: 12px;
+  --tap-min: 44px;
+
+  /* App-specific semantic aliases */
+  --bg-base: var(--bg);
   --bg-stage: #0A0C10;
-  --bg-panel: rgba(22, 26, 36, 0.88);
-  --bg-panel-solid: #161A24;
-  --border-subtle: rgba(255, 255, 255, 0.09);
-  --border-strong: rgba(255, 255, 255, 0.18);
-  --text-primary: #F8FAFC;
+  --bg-panel: rgba(22, 26, 36, 0.90);
+  --bg-panel-solid: var(--surface);
+  --border-subtle: var(--line);
+  --border-strong: rgba(255, 255, 255, 0.20);
+  --text-primary: var(--ink);
   --text-secondary: #94A3B8;
-  --text-muted: #64748B;
-  --accent: #6366F1;
+  --text-muted: #8A99B0;
   --accent-hover: #818CF8;
-  --accent-glow: rgba(99, 102, 241, 0.35);
+  --accent-deep: #4338CA;
+  --accent-glow: rgba(85, 72, 230, 0.36);
   --success: #10B981;
   --success-bg: rgba(16, 185, 129, 0.12);
   --danger: #F43F5E;
@@ -134,7 +146,7 @@ html, body {
 }
 
 .ver-beta, .ver-by {
-  color: #7D8DA6;
+  color: var(--text-muted);
   font-weight: 400;
 }
 
@@ -160,9 +172,10 @@ html, body {
 .tool-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 4px;
-  min-height: 36px;
-  padding: 5px 8px;
+  min-height: var(--tap-min);
+  padding: 6px 9px;
   border-radius: 8px;
   border: 1px solid transparent;
   background: transparent;
@@ -171,26 +184,30 @@ html, body {
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
   white-space: nowrap;
   touch-action: manipulation;
   flex-shrink: 0;
 }
 
 .tool-icon-btn {
-  min-width: 34px;
-  padding: 5px 6px;
+  min-width: var(--tap-min);
+  padding: 6px 8px;
   justify-content: center;
-  font-size: 13.5px;
+  font-size: 14px;
 }
 
 .tool-btn:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.08);
   color: var(--text-primary);
 }
 
+.tool-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
 .tool-btn.active {
-  background: var(--accent);
+  background: linear-gradient(135deg, var(--accent), var(--accent-deep));
   color: #ffffff;
   box-shadow: 0 2px 10px var(--accent-glow);
 }
@@ -244,8 +261,8 @@ html, body {
   align-items: center;
   justify-content: center;
   gap: 5px;
-  min-height: 36px;
-  padding: 6px 11px;
+  min-height: var(--tap-min);
+  padding: 6px 12px;
   border-radius: 9px;
   border: 1px solid var(--border-subtle);
   background: rgba(255, 255, 255, 0.06);
@@ -254,7 +271,7 @@ html, body {
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
   white-space: nowrap;
   touch-action: manipulation;
 }
@@ -264,26 +281,31 @@ html, body {
   border-color: var(--border-strong);
 }
 
+.btn:active {
+  transform: scale(0.97);
+}
+
 .btn-icon-only {
-  width: 36px;
+  min-width: var(--tap-min);
+  width: var(--tap-min);
   padding: 0;
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #6366F1, #4F46E5);
-  border-color: rgba(129, 140, 248, 0.48);
+  background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+  border-color: rgba(129, 140, 248, 0.55);
   color: #ffffff;
   box-shadow: 0 4px 12px var(--accent-glow);
 }
 
 .btn-primary:hover {
-  background: linear-gradient(135deg, #818CF8, #6366F1);
+  background: linear-gradient(135deg, #6366F1, var(--accent));
 }
 
 #language {
   min-width: max(7.4rem, 112px);
   max-width: 150px;
-  min-height: 36px;
+  min-height: var(--tap-min);
   padding: 4px 8px;
   border-radius: 9px;
   border: 1px solid var(--border-subtle);
@@ -296,21 +318,27 @@ html, body {
 }
 
 .help-btn {
-  min-width: 36px;
-  min-height: 36px;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
   border-radius: 9px;
   border: 1px solid var(--border-subtle);
   background: rgba(255, 255, 255, 0.06);
   color: var(--text-primary);
   font-family: inherit;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
   cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
   touch-action: manipulation;
 }
 
 .help-btn:hover {
   background: rgba(255, 255, 255, 0.13);
+  border-color: var(--border-strong);
+}
+
+.help-btn:active {
+  transform: scale(0.96);
 }
 
 :focus-visible {
@@ -468,24 +496,30 @@ html, body {
 }
 
 .swatch {
-  height: 38px;
+  min-height: var(--tap-min);
   border-radius: 9px;
-  border: 2px solid transparent;
+  border: 2px solid rgba(255, 255, 255, 0.08);
   cursor: pointer;
-  transition: transform 0.14s ease, border-color 0.14s ease;
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
   touch-action: manipulation;
 }
 
 .swatch:hover {
-  transform: scale(1.05);
+  transform: scale(1.04);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.swatch:active {
+  transform: scale(0.97);
 }
 
 .swatch.active {
   border-color: #ffffff;
-  box-shadow: 0 0 0 2px var(--accent), 0 4px 10px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 0 0 2px var(--accent), 0 4px 12px rgba(0, 0, 0, 0.45);
 }
 
 .swatch-transparent {
+  border-color: rgba(255, 255, 255, 0.22);
   background-color: #1E2433;
   background-image:
     linear-gradient(45deg, #334155 25%, transparent 25%),
@@ -524,38 +558,58 @@ input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
+  height: 28px;
+  background: transparent;
+  margin: -4px 0;
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
   height: 5px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.14);
-  cursor: pointer;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+input[type="range"]::-moz-range-track {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
 }
 
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
+  margin-top: -6.5px;
   border-radius: 50%;
   background: #ffffff;
-  border: 2px solid var(--accent);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  border: 2.5px solid var(--accent);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.48);
+  transition: transform 0.12s ease;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
 }
 
 input[type="range"]::-moz-range-thumb {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
   background: #ffffff;
-  border: 2px solid var(--accent);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  border: 2.5px solid var(--accent);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.48);
+  transition: transform 0.12s ease;
 }
 
 .toggle-row {
   width: 100%;
+  min-height: var(--tap-min);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 9px 12px;
+  padding: 10px 12px;
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid var(--border-subtle);
@@ -563,7 +617,13 @@ input[type="range"]::-moz-range-thumb {
   font-family: inherit;
   text-align: start;
   cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
   touch-action: manipulation;
+}
+
+.toggle-row:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--border-strong);
 }
 
 .toggle-info {
@@ -614,7 +674,8 @@ input[type="range"]::-moz-range-thumb {
 
 .text-input {
   width: 100%;
-  padding: 8px 10px;
+  min-height: var(--tap-min);
+  padding: 9px 11px;
   border-radius: 8px;
   background: rgba(10, 12, 16, 0.65);
   border: 1px solid var(--border-subtle);
@@ -623,9 +684,10 @@ input[type="range"]::-moz-range-thumb {
   font-size: 12px;
 }
 
-.text-input:focus {
-  border-color: var(--accent);
-  outline: none;
+.text-input:focus-visible {
+  border-color: var(--accent-hover);
+  outline: 2px solid var(--accent-hover);
+  outline-offset: 1px;
 }
 
 .security-card {
@@ -729,14 +791,20 @@ dialog::backdrop {
 }
 
 #close {
-  min-width: 40px;
-  min-height: 40px;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
   border: 1px solid var(--border-subtle);
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.08);
   color: var(--text-primary);
   font-size: 1.25rem;
   cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+#close:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: var(--border-strong);
 }
 
 .share-row {
@@ -749,16 +817,22 @@ dialog::backdrop {
 }
 
 .dialog-action-btn {
-  min-height: 40px;
+  min-height: var(--tap-min);
   padding: 8px 14px;
   border-radius: 10px;
   border: 1px solid rgba(129, 140, 248, 0.45);
-  background: rgba(99, 102, 241, 0.2);
+  background: rgba(85, 72, 230, 0.24);
   color: #E0E7FF;
   font-family: inherit;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.dialog-action-btn:hover {
+  background: rgba(85, 72, 230, 0.36);
+  border-color: rgba(165, 180, 252, 0.65);
 }
 
 .beta-pill {
@@ -806,7 +880,7 @@ dialog p {
 }
 
 #update {
-  min-height: 42px;
+  min-height: var(--tap-min);
   max-width: 100%;
   padding: 8px 14px;
   border-radius: 10px;
@@ -863,7 +937,7 @@ dialog p {
   display: list-item;
   margin: 0;
   padding-block: 11px;
-  min-height: 42px;
+  min-height: var(--tap-min);
   font-weight: 600;
   cursor: pointer;
   color: #A5B4FC;
@@ -917,7 +991,7 @@ dialog p {
   align-items: center;
   justify-content: center;
   padding: 6px 12px;
-  min-height: 38px;
+  min-height: var(--tap-min);
   border-radius: 9px;
   border: 1px solid var(--border-subtle);
   background: rgba(255, 255, 255, 0.08);
@@ -964,7 +1038,7 @@ dialog footer a:hover {
 .more-apps {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
+  min-height: var(--tap-min);
   font-weight: 600;
   color: #C7D2FE;
 }
@@ -978,6 +1052,52 @@ pre {
   border-radius: 8px;
 }
 
+/* Error recovery banner (hidden until unexpected runtime error) */
+.error-recovery {
+  position: fixed;
+  inset-inline: 12px;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+  z-index: 200;
+  max-width: 36rem;
+  margin-inline: auto;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: rgba(22, 26, 36, 0.98);
+  border: 1px solid rgba(244, 63, 94, 0.55);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.error-recovery-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.error-recovery button {
+  min-height: var(--tap-min);
+  padding: 6px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--border-strong);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.error-recovery button:first-child {
+  background: rgba(244, 63, 94, 0.22);
+  border-color: rgba(244, 63, 94, 0.55);
+}
+
 /* Responsive Breakpoints */
 @media (max-width: 1580px) {
   .brand-tag, .exif-badge, .tool-btn kbd {
@@ -985,7 +1105,7 @@ pre {
   }
 }
 
-@media (max-width: 1260px) {
+@media (max-width: 1380px) {
   .topbar {
     flex-wrap: wrap;
     row-gap: 8px;
@@ -1006,8 +1126,8 @@ pre {
     scrollbar-width: none;
   }
   #mainCanvas {
-    max-height: calc(100vh - 196px);
-    max-height: calc(100dvh - 196px);
+    max-height: calc(100vh - 208px);
+    max-height: calc(100dvh - 208px);
   }
 }
 
@@ -1017,7 +1137,7 @@ pre {
     flex-wrap: wrap;
     align-items: center;
     padding-bottom: 8px;
-    gap: 7px 6px;
+    gap: 6px;
   }
   .topbar-left {
     order: 1;
@@ -1029,20 +1149,20 @@ pre {
   }
   .help-btn {
     order: 3;
-    min-width: 36px;
-    min-height: 36px;
-    flex: 0 0 36px;
+    min-width: var(--tap-min);
+    min-height: var(--tap-min);
+    flex: 0 0 var(--tap-min);
     margin-inline-start: 0;
   }
-  #btnUpload { order: 2; flex: 0 0 auto; padding: 6px 9px; }
-  #btnCopy { order: 4; flex: 1 1 auto; }
-  #btnShare { order: 5; flex: 0 0 38px; width: 38px; }
-  #btnDownload { order: 6; flex: 1.4 1 auto; }
+  #btnUpload { order: 2; flex: 0 0 auto; padding: 6px 10px; }
+  #btnCopy { order: 4; flex: 1 1 auto; padding: 6px 10px; }
+  #btnShare { order: 5; flex: 0 0 var(--tap-min); width: var(--tap-min); }
+  #btnDownload { order: 6; flex: 1.3 1 auto; padding: 6px 10px; }
   #language {
     order: 7;
-    min-width: 7.4rem;
+    min-width: 6.8rem;
     max-width: 8.6rem;
-    min-height: 38px;
+    min-height: var(--tap-min);
     font-size: 12px;
   }
   .toolbar-capsule {
@@ -1054,7 +1174,8 @@ pre {
     justify-content: flex-start;
   }
   .tool-btn {
-    padding: 5px 8px;
+    min-height: var(--tap-min);
+    padding: 6px 9px;
     font-size: 12px;
     flex-shrink: 0;
   }
@@ -1066,14 +1187,14 @@ pre {
   }
   .stage-area {
     flex: 0 0 auto;
-    height: 44dvh;
+    height: 41dvh;
     padding: 10px;
   }
   .canvas-wrapper {
     max-height: calc(100% - 34px);
   }
   #mainCanvas {
-    max-height: calc(44dvh - 54px);
+    max-height: calc(41dvh - 54px);
   }
   .stage-hint-bar {
     margin-top: 6px;
@@ -1090,7 +1211,7 @@ pre {
     gap: 14px;
   }
   #btnUpload, #btnCopy, #btnShare, #btnDownload {
-    min-height: 38px;
+    min-height: var(--tap-min);
     font-size: 12px;
   }
 }
@@ -1106,10 +1227,19 @@ pre {
     padding: 6px 9px;
   }
   .stage-area {
-    height: 40dvh;
+    height: 36dvh;
   }
   #mainCanvas {
-    max-height: calc(40dvh - 54px);
+    max-height: calc(36dvh - 50px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 </style>
@@ -1342,7 +1472,7 @@ SOFTWARE.</pre></details>
     </footer>
   </dialog>
 <script>
-const RELEASE = 'v002';
+const RELEASE = 'v003';
 </script>
 <script>
 'use strict';
@@ -3196,6 +3326,7 @@ if (typeof module !== 'undefined') module.exports = { messages, uiMessages, matc
 const el = id => document.getElementById(id);
 const LANG_KEY = 'snap-polish.language';
 const PREFS_KEY = 'snap-polish.prefs';
+const PREFS_SCHEMA_VERSION = 1;
 const PUBLIC_URL = 'https://peterkuo.github.io/snap-polish/';
 
 const GRADIENTS = [
@@ -3223,7 +3354,11 @@ function loadPrefs() {
   try {
     const raw = localStorage.getItem(PREFS_KEY);
     if (!raw) return { ...DEFAULT_PREFS };
-    const p = JSON.parse(raw);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return { ...DEFAULT_PREFS };
+    // Schema migration hook: preserve known fields safely across versions.
+    const schemaVer = Number.isInteger(parsed.schemaVersion) ? parsed.schemaVersion : 0;
+    const p = schemaVer <= PREFS_SCHEMA_VERSION ? parsed : { ...DEFAULT_PREFS };
     const validGrad = GRADIENTS.some(g => g.id === p.gradientId) ? p.gradientId : DEFAULT_PREFS.gradientId;
     const clamp = (v, min, max, fallback) => Number.isFinite(Number(v)) ? Math.max(min, Math.min(max, Math.round(Number(v)))) : fallback;
     return {
@@ -3243,6 +3378,7 @@ function loadPrefs() {
 function savePrefs() {
   try {
     const payload = {
+      schemaVersion: PREFS_SCHEMA_VERSION,
       gradientId: state.gradientId,
       strength: state.strength,
       padding: state.padding,
@@ -3361,17 +3497,19 @@ const sourceCtx = sourceCanvas.getContext('2d');
 const workCanvas = document.createElement('canvas');
 const workCtx = workCanvas.getContext('2d');
 
+let toastFadeTimer = null;
 function showToast(msg) {
+  if (toastFadeTimer) clearTimeout(toastFadeTimer);
   toastContainer.replaceChildren();
   const node = document.createElement('div');
   node.className = 'toast';
   node.textContent = msg;
   toastContainer.appendChild(node);
-  setTimeout(() => {
+  toastFadeTimer = setTimeout(() => {
     node.style.opacity = '0';
     node.style.transform = 'translateY(-6px)';
     setTimeout(() => node.remove(), 220);
-  }, 2400);
+  }, 1800);
 }
 
 function roundRectPath(ctx, x, y, w, h, r) {
@@ -4203,6 +4341,20 @@ async function copyToClipboard() {
 
 btnCopy.addEventListener('click', copyToClipboard);
 
+function fallbackCopyText(text) {
+  const area = document.createElement('textarea');
+  area.value = text;
+  area.setAttribute('readonly', '');
+  area.style.position = 'fixed';
+  area.style.opacity = '0';
+  document.body.appendChild(area);
+  area.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch {}
+  area.remove();
+  return ok;
+}
+
 async function shareToolLink() {
   const shareUrl = PUBLIC_URL;
   try {
@@ -4215,8 +4367,17 @@ async function shareToolLink() {
       showToast(getUi().toastSharedLink);
       return;
     }
+    if (fallbackCopyText(shareUrl)) {
+      showToast(getUi().toastSharedLink);
+      return;
+    }
     showToast(shareUrl);
-  } catch {
+  } catch (err) {
+    if (err && err.name === 'AbortError') return;
+    if (fallbackCopyText(shareUrl)) {
+      showToast(getUi().toastSharedLink);
+      return;
+    }
     showToast(getUi().toastShareFailed);
   }
 }
@@ -4397,6 +4558,13 @@ windowTitleInput.addEventListener('input', () => {
 });
 
 window.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && state.isDrawing) {
+    state.isDrawing = false;
+    state.dragStart = null;
+    state.dragCurrent = null;
+    render();
+    return;
+  }
   if (dialog.open) return;
   if (document.activeElement === windowTitleInput || document.activeElement === language) return;
   const mod = e.ctrlKey || e.metaKey;
@@ -4414,7 +4582,10 @@ window.addEventListener('keydown', e => {
       copyToClipboard();
     }
   } else if (!mod && !e.altKey) {
-    if (e.key === '1') selectTool('mosaic');
+    if (e.key === '?' || (e.key === '/' && e.shiftKey)) {
+      e.preventDefault();
+      dialog.showModal();
+    } else if (e.key === '1') selectTool('mosaic');
     else if (e.key === '2') selectTool('blur');
     else if (e.key === '3') selectTool('solid');
     else if (e.key === '4') selectTool('box');
@@ -4489,6 +4660,7 @@ el('help').onclick = () => dialog.showModal();
 // Expose read-only inspection helper for verification scripts without side effects.
 window.__snapPolishDebug = () => ({
   release: RELEASE,
+  schemaVersion: PREFS_SCHEMA_VERSION,
   ops: state.ops.length,
   undoCount: state.undoStack.length,
   redoCount: state.redoStack.length,
@@ -4500,6 +4672,72 @@ window.__snapPolishDebug = () => ({
   macosFrame: state.macosFrame,
   canvasSize: [mainCanvas.width, mainCanvas.height]
 });
+
+// Global error recovery escape hatch (silent during normal operation).
+let recoveryBanner = null;
+const RECOVERY_LABELS = {
+  en: ['Something unexpected happened. Your screenshot stays on this device.', 'Reset settings', 'Reload'],
+  'zh-TW': ['發生未預期錯誤，截圖仍保留在本機裝置。', '重設設定', '重新載入'],
+  'zh-CN': ['发生未预期错误，截图仍保留在本机设备。', '重设设置', '重新加载'],
+  ja: ['予期しないエラーが発生しました。画像は端末内に保持されます。', '設定をリセット', '再読み込み'],
+  ko: ['예기치 않은 오류가 발생했습니다. 스크린샷은 기기에 유지됩니다.', '설정 초기화', '새로고침']
+};
+
+function showErrorRecovery() {
+  if (recoveryBanner) return;
+  const code = document.documentElement.lang;
+  const [msg, resetText, reloadText] = RECOVERY_LABELS[code] || RECOVERY_LABELS.en;
+  const bar = document.createElement('div');
+  bar.className = 'error-recovery';
+  bar.setAttribute('role', 'alert');
+  const note = document.createElement('span');
+  note.textContent = msg;
+  const actions = document.createElement('div');
+  actions.className = 'error-recovery-actions';
+  const resetBtn = document.createElement('button');
+  resetBtn.type = 'button';
+  resetBtn.textContent = resetText;
+  resetBtn.onclick = () => {
+    try { localStorage.removeItem(PREFS_KEY); } catch {}
+    try { localStorage.removeItem(LANG_KEY); } catch {}
+    Object.assign(state, {
+      gradientId: DEFAULT_PREFS.gradientId,
+      strength: DEFAULT_PREFS.strength,
+      padding: DEFAULT_PREFS.padding,
+      radius: DEFAULT_PREFS.radius,
+      shadow: DEFAULT_PREFS.shadow,
+      macosFrame: DEFAULT_PREFS.macosFrame,
+      windowTitle: DEFAULT_PREFS.windowTitle,
+      ops: [],
+      undoStack: [],
+      redoStack: []
+    });
+    choice = null;
+    buildDemoScreenshot();
+    syncControlsFromState();
+    translate();
+    bar.remove();
+    recoveryBanner = null;
+  };
+  const reloadBtn = document.createElement('button');
+  reloadBtn.type = 'button';
+  reloadBtn.textContent = reloadText;
+  reloadBtn.onclick = () => {
+    if (location.protocol !== 'file:') location.assign(location.href);
+    else {
+      bar.remove();
+      recoveryBanner = null;
+      render();
+    }
+  };
+  actions.append(resetBtn, reloadBtn);
+  bar.append(note, actions);
+  document.body.appendChild(bar);
+  recoveryBanner = bar;
+}
+
+window.onerror = () => { showErrorRecovery(); return false; };
+window.addEventListener('unhandledrejection', () => { showErrorRecovery(); });
 
 buildDemoScreenshot();
 syncControlsFromState();

@@ -375,3 +375,23 @@ test('preview server allows every local asset referenced by index.html and sw.js
     assert.ok(isAllowedPreviewFile(rel), 'preview.mjs must allow ' + rel);
   }
 });
+
+test('R2 spec: Open Graph, CSS design tokens, reduced motion, zero CDN and defensive runtime guards', () => {
+  const html = read('index.html');
+  for (const prop of ['og:type', 'og:title', 'og:description']) {
+    assert.match(html, new RegExp(`<meta property="${prop}" content="[^"]+"`));
+  }
+  assert.doesNotMatch(html, /<(?:script|link)\b[^>]+(?:src|href)="https?:\/\//i, 'No external CDN assets');
+  const css = read('style.css');
+  for (const token of ['--bg:', '--surface:', '--ink:', '--accent:', '--line:', '--radius:', '--tap-min:']) {
+    assert.ok(css.includes(token), 'Missing design token ' + token);
+  }
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
+  assert.match(css, /:focus-visible/);
+  const app = read('app.js');
+  assert.match(app, /schemaVersion/);
+  assert.match(app, /window\.onerror/);
+  assert.match(app, /unhandledrejection/);
+  assert.match(app, /e\.key === '\?'/);
+  assert.match(app, /1800/);
+});
