@@ -38,68 +38,23 @@
             </svg>
           </div>
           <span class="brand-name" id="brandName" data-ui="appTitle">SnapPolish</span>
-          <span class="brand-tag">+ Redact</span>
           <small id="version" class="version-meta" dir="ltr"></small>
         </div>
       </div>
 
-      <nav class="toolbar-capsule" id="toolbar" aria-label="Annotation tools">
-        <button type="button" class="tool-btn active" data-tool="mosaic" id="toolMosaic" aria-pressed="true">
-          <span aria-hidden="true">▦</span>
-          <span data-ui="toolMosaic">Mosaic</span>
-          <kbd>1</kbd>
-        </button>
-        <button type="button" class="tool-btn" data-tool="blur" id="toolBlur" aria-pressed="false">
-          <span aria-hidden="true">●</span>
-          <span data-ui="toolBlur">Blur</span>
-          <kbd>2</kbd>
-        </button>
-        <button type="button" class="tool-btn" data-tool="solid" id="toolSolid" aria-pressed="false">
-          <span aria-hidden="true">■</span>
-          <span data-ui="toolSolid">Blackout</span>
-          <kbd>3</kbd>
-        </button>
-        <button type="button" class="tool-btn" data-tool="box" id="toolBox" aria-pressed="false">
-          <span aria-hidden="true">▭</span>
-          <span data-ui="toolBox">Box</span>
-          <kbd>4</kbd>
-        </button>
-        <button type="button" class="tool-btn" data-tool="arrow" id="toolArrow" aria-pressed="false">
-          <span aria-hidden="true">↗</span>
-          <span data-ui="toolArrow">Arrow</span>
-          <kbd>5</kbd>
-        </button>
-        <button type="button" class="tool-btn" data-tool="step" id="toolStep" aria-pressed="false">
-          <span aria-hidden="true">①</span>
-          <span data-ui="toolStep">Step</span>
-          <kbd>6</kbd>
-        </button>
-        <span class="tool-divider" aria-hidden="true"></span>
-        <button type="button" class="tool-btn tool-icon-btn" id="btnUndo" disabled aria-label="Undo" title="Undo (Ctrl+Z)">
-          <span aria-hidden="true">↩</span>
-        </button>
-        <button type="button" class="tool-btn tool-icon-btn" id="btnRedo" disabled aria-label="Redo" title="Redo (Ctrl+Y)">
-          <span aria-hidden="true">↪</span>
-        </button>
-        <button type="button" class="tool-btn tool-icon-btn" id="btnClearOps" disabled aria-label="Clear" title="Clear">
-          <span aria-hidden="true">✕</span>
-        </button>
-      </nav>
-
       <div class="topbar-right">
-        <span class="exif-badge" id="exifBadge" title="EXIF/GPS stripped on import &amp; export">
-          <span aria-hidden="true">✓</span>
-          <span data-ui="exifPurged">EXIF Purged</span>
-        </span>
         <input type="file" id="fileInput" accept="image/*" hidden>
         <button type="button" class="btn" id="btnUpload">
-          <span aria-hidden="true">+</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
           <span class="btn-label-hide-sm" data-ui="upload">Import</span>
         </button>
         <button type="button" class="btn" id="btnCopy" title="Ctrl+C">
           <span data-ui="copy">Copy</span>
         </button>
-        <button type="button" class="btn btn-icon-only" id="btnShare" aria-label="Share" title="Share">
+        <button type="button" class="btn btn-icon-only" id="btnShare" aria-label="Share" title="Share" hidden>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
             <polyline points="16 6 12 2 8 6"/>
@@ -109,7 +64,6 @@
         <button type="button" class="btn btn-primary" id="btnDownload">
           <span data-ui="downloadPng">Export PNG</span>
         </button>
-        <select id="language" aria-label="Language"></select>
         <button type="button" id="help" class="help-btn" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
     </header>
@@ -119,15 +73,98 @@
         <div class="canvas-wrapper">
           <canvas id="mainCanvas" aria-label="Screenshot preview and redaction canvas"></canvas>
         </div>
+
+        <nav class="toolbar-capsule" id="toolbar" aria-label="Annotation tools">
+          <button type="button" class="tool-btn active" data-tool="mosaic" id="toolMosaic" aria-pressed="true">
+            <svg class="tool-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1"/>
+              <rect x="14" y="3" width="7" height="7" rx="1" fill="currentColor" fill-opacity="0.35"/>
+              <rect x="3" y="14" width="7" height="7" rx="1" fill="currentColor" fill-opacity="0.35"/>
+              <rect x="14" y="14" width="7" height="7" rx="1"/>
+            </svg>
+            <span data-ui="toolMosaic">Mosaic</span>
+            <kbd>1</kbd>
+          </button>
+          <button type="button" class="tool-btn" data-tool="blur" id="toolBlur" aria-pressed="false">
+            <svg class="tool-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/>
+              <circle cx="12" cy="12" r="4" fill="currentColor" fill-opacity="0.35"/>
+            </svg>
+            <span data-ui="toolBlur">Blur</span>
+            <kbd>2</kbd>
+          </button>
+          <button type="button" class="tool-btn" data-tool="solid" id="toolSolid" aria-pressed="false">
+            <svg class="tool-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4" y="4" width="16" height="16" rx="3" fill="currentColor"/>
+            </svg>
+            <span data-ui="toolSolid">Blackout</span>
+            <kbd>3</kbd>
+          </button>
+          <button type="button" class="tool-btn" data-tool="box" id="toolBox" aria-pressed="false">
+            <svg class="tool-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="14" rx="2"/>
+            </svg>
+            <span data-ui="toolBox">Box</span>
+            <kbd>4</kbd>
+          </button>
+          <button type="button" class="tool-btn" data-tool="arrow" id="toolArrow" aria-pressed="false">
+            <svg class="tool-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="19" x2="19" y2="5"/>
+              <polyline points="9 5 19 5 19 15"/>
+            </svg>
+            <span data-ui="toolArrow">Arrow</span>
+            <kbd>5</kbd>
+          </button>
+          <button type="button" class="tool-btn" data-tool="step" id="toolStep" aria-pressed="false">
+            <svg class="tool-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M10.5 9.5L12 8v8"/>
+            </svg>
+            <span data-ui="toolStep">Step</span>
+            <kbd>6</kbd>
+          </button>
+          <span class="tool-divider" aria-hidden="true"></span>
+          <button type="button" class="tool-btn tool-icon-btn" id="btnUndo" disabled aria-label="Undo" title="Undo (Ctrl+Z)">
+            <svg class="tool-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 14 4 9 9 4"/>
+              <path d="M20 20v-7a4 4 0 0 0-4-4H4"/>
+            </svg>
+          </button>
+          <button type="button" class="tool-btn tool-icon-btn" id="btnRedo" disabled aria-label="Redo" title="Redo (Ctrl+Y)">
+            <svg class="tool-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 14 20 9 15 4"/>
+              <path d="M4 20v-7a4 4 0 0 1 4-4h12"/>
+            </svg>
+          </button>
+          <button type="button" class="tool-btn tool-icon-btn" id="btnClearOps" disabled aria-label="Clear" title="Clear">
+            <svg class="tool-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="3 6 5 6 21 6"/>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+              <path d="M10 11v6M14 11v6"/>
+              <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+            </svg>
+          </button>
+        </nav>
+
         <div class="stage-hint-bar">
           <span id="toolHintText" data-ui="hintMosaic">Drag over sensitive data to apply irreversible pixel mosaic redaction</span>
-          <span aria-hidden="true">·</span>
-          <span data-ui="pasteHint">Ctrl+V to paste or drag &amp; drop image</span>
+          <span class="hint-desktop-only" aria-hidden="true">·</span>
+          <span class="hint-desktop-only" data-ui="pasteHint">Ctrl+V to paste or drag &amp; drop image</span>
           <button type="button" id="btnResetDemo" class="link-btn" data-ui="resetDemo">Restore Demo</button>
         </div>
       </section>
 
       <aside class="inspector" aria-label="Polish and redaction controls">
+        <section class="panel-section">
+          <div class="section-header">
+            <span data-ui="presetTitle">Quick Layout</span>
+          </div>
+          <div class="preset-group" role="group" aria-label="Quick layout presets">
+            <button type="button" class="preset-btn active" id="presetPolished" aria-pressed="true" data-ui="presetPolished">Polished</button>
+            <button type="button" class="preset-btn" id="presetRaw" aria-pressed="false" data-ui="presetRaw">Raw Redact</button>
+          </div>
+        </section>
+
         <section class="panel-section">
           <div class="section-header">
             <span data-ui="bgTitle">Background</span>
@@ -136,9 +173,10 @@
           <div class="gradient-grid" id="gradientGrid" role="group" aria-label="Background gradients"></div>
         </section>
 
-        <section class="panel-section">
+        <section class="panel-section" id="strengthSection">
           <div class="section-header">
             <span data-ui="redactTitle">Redaction Strength</span>
+            <span class="section-note" data-ui="strengthNextHint">Next stroke</span>
           </div>
           <div class="control-row">
             <label class="control-label" for="rangeStrength">
@@ -190,25 +228,12 @@
           <input type="text" class="text-input" id="windowTitleInput" value="console.acme-cloud.io — Production" aria-label="Window bar title" placeholder="Window title...">
         </section>
 
-        <section class="security-card">
-          <div class="security-card-title">
-            <span aria-hidden="true">◆</span>
-            <span data-ui="secTitle">100% Local · True Pixel Overwrite</span>
-          </div>
-          <p class="security-card-desc" data-ui="secDesc">
-            Mosaic and blur destructively overwrite Canvas pixels so secrets cannot be recovered. EXIF/GPS metadata is stripped on export.
-          </p>
-          <div class="stat-chips">
-            <span class="stat-chip" id="statRedacts">Redacts: 0</span>
-            <span class="stat-chip" id="statMarks">Marks: 0</span>
-            <span class="stat-chip" id="statSize">1072×740</span>
-          </div>
-        </section>
+        <p class="inspector-footnote" data-ui="localNote">100% local · True pixel overwrite · EXIF stripped</p>
       </aside>
     </main>
   </div>
 
-  <div class="toast-container" id="toastContainer" role="status" aria-live="polite"></div>
+  <div class="toast-container" id="toastContainer" popover="manual" role="status" aria-live="polite"></div>
 
   <dialog aria-labelledby="guide">
     <form method="dialog" class="dialog-header">
@@ -218,7 +243,10 @@
 
     <div class="share-row">
       <button type="button" class="dialog-action-btn" id="btnShareLink" data-ui="shareTool">Share SnapPolish Link</button>
-
+      <div class="dialog-lang-row">
+        <label for="language" data-text="language">Language</label>
+        <select id="language" aria-label="Language"></select>
+      </div>
     </div>
 
     <div class="help-sections" id="helpContent"></div>

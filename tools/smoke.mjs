@@ -89,7 +89,7 @@ async function runBrowserSmoke() {
       }));
       if (check.overflow) failures.push(`[${vp.name}] horizontal overflow detected`);
       if (!check.hasCanvas || !check.hasShare) failures.push(`[${vp.name}] missing core controls`);
-      if (!check.version.includes('Beta')) failures.push(`[${vp.name}] expected Beta label in version`);
+      if (!check.version.includes('by TaiOne')) failures.push(`[${vp.name}] expected attribution in version`);
       await page.close();
     }
 

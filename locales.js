@@ -609,12 +609,32 @@ const uiMessages = {
       "transparent": "Transparent"
     },
     "helpHtml": [
-      ["Import & Paste.", "Press <strong>Ctrl+V / ⌘V</strong>, drag an image onto the canvas, or click <strong>Import</strong>. Images are redrawn onto a clean local Canvas so <strong>EXIF/GPS metadata is stripped automatically</strong>."],
-      ["Irreversible Redaction.", "Choose <strong>Mosaic (1)</strong>, <strong>Blur (2)</strong>, or <strong>Black (3)</strong> and drag over secrets. Pixels are destructively overwritten inside Canvas (not CSS overlays), so underlying text cannot be recovered from the exported PNG."],
-      ["Spotlight Callouts.", "Use <strong>Box (4)</strong>, <strong>Arrow (5)</strong>, and <strong>Step (6)</strong> for auto-numbering ① ② ③ badges. Press <strong>Undo (Ctrl+Z)</strong> or <strong>Redo (Ctrl+Y)</strong> anytime, even right after Clear."],
-      ["Export & Share.", "Pick one of <strong>8 backgrounds</strong> (including transparent alpha PNG), tune padding/radius/shadow and the macOS bar. Press <strong>Ctrl+C / ⌘C</strong> to copy PNG directly, or click <strong>Export PNG</strong> / <strong>Share</strong>."],
-      ["Privacy & Beta Note.", "Everything runs <strong>100% inside your browser</strong> with zero image uploads. This is <strong>v002 · Beta</strong> with full 18-language UI support while awaiting physical mobile touch &amp; share verification before stable release."]
-    ]
+      [
+        "Import & Paste.",
+        "Press <strong>Ctrl+V / ⌘V</strong>, drag an image onto the canvas, or click <strong>Import</strong>. Images are redrawn onto a clean local Canvas so <strong>EXIF/GPS metadata is stripped automatically</strong>."
+      ],
+      [
+        "Irreversible Redaction.",
+        "Choose <strong>Mosaic (1)</strong>, <strong>Blur (2)</strong>, or <strong>Black (3)</strong> and drag over secrets. Pixels are destructively overwritten inside Canvas (not CSS overlays), so underlying text cannot be recovered from the exported PNG."
+      ],
+      [
+        "Spotlight Callouts.",
+        "Use <strong>Box (4)</strong>, <strong>Arrow (5)</strong>, and <strong>Step (6)</strong> for auto-numbering ① ② ③ badges. Press <strong>Undo (Ctrl+Z)</strong> or <strong>Redo (Ctrl+Y)</strong> anytime, even right after Clear."
+      ],
+      [
+        "Export & Share.",
+        "Pick one of <strong>8 backgrounds</strong> (including transparent alpha PNG), tune padding/radius/shadow and the macOS bar. Press <strong>Ctrl+C / ⌘C</strong> to copy PNG directly, or click <strong>Export PNG</strong> / <strong>Share</strong>."
+      ],
+      [
+        "100% Local Privacy.",
+        "Everything runs <strong>100% inside your browser</strong> with zero image uploads and automatic <strong>EXIF/GPS stripping</strong>. Switch between <strong>Polished</strong> and <strong>Raw Redact</strong> anytime."
+      ]
+    ],
+    "presetTitle": "Quick Layout",
+    "presetPolished": "Polished",
+    "presetRaw": "Raw Redact",
+    "strengthNextHint": "Next stroke",
+    "localNote": "100% local · True pixel overwrite · EXIF stripped"
   },
   "zh-TW": {
     "appTitle": "截圖美化打碼",
@@ -680,12 +700,32 @@ const uiMessages = {
       "transparent": "透明背景"
     },
     "helpHtml": [
-      ["貼上與匯入。", "支援 <strong>Ctrl+V / ⌘V</strong> 直接貼上剪貼簿截圖、拖曳圖片到畫布，或點「<strong>匯入</strong>」選檔。載入當下透過乾淨 Canvas 重繪，<strong>自動剝離 EXIF / GPS 中繼資料</strong>。"],
-      ["防還原真像素打碼。", "選擇「<strong>馬賽克（1）</strong>」、「<strong>模糊（2）</strong>」或最高強度的「<strong>黑塊（3）</strong>」後在機密區域拖曳。匯出時直接覆寫底層像素（非 CSS 遮罩層），<strong>無法反解還原原始文字</strong>。"],
-      ["聚光標註與步驟。", "用「<strong>紅框（4）</strong>」圈出重點、「<strong>箭頭（5）</strong>」指向目標、「<strong>步驟（6）</strong>」點擊自動放置 ① ② ③ 遞增徽章；誤刪或剛按「清空」皆可用「<strong>復原（Ctrl+Z）</strong>」與「<strong>重做（Ctrl+Y）</strong>」來回切換。"],
-      ["美化與極速匯出。", "提供 <strong>8 組背景</strong>（含真正 Alpha 透明 PNG）、留白／圓角／陰影滑桿與 macOS 標題列。按 <strong>Ctrl+C / ⌘C</strong> 直接複製圖片，或點「<strong>下載 PNG</strong>」／「<strong>分享</strong>」。"],
-      ["隱私與 Beta 說明。", "所有影像處理皆 <strong>100% 在瀏覽器本機完成</strong>，絕不上傳任何伺服器。目前 <strong>v002 · Beta</strong> 已補齊全部 18 語系介面，待實體手機驗收觸控與分享手感後正式轉正。"]
-    ]
+      [
+        "貼上與匯入。",
+        "支援 <strong>Ctrl+V / ⌘V</strong> 直接貼上剪貼簿截圖、拖曳圖片到畫布，或點「<strong>匯入</strong>」選檔。載入當下透過乾淨 Canvas 重繪，<strong>自動剝離 EXIF / GPS 中繼資料</strong>。"
+      ],
+      [
+        "防還原真像素打碼。",
+        "選擇「<strong>馬賽克（1）</strong>」、「<strong>模糊（2）</strong>」或最高強度的「<strong>黑塊（3）</strong>」後在機密區域拖曳。匯出時直接覆寫底層像素（非 CSS 遮罩層），<strong>無法反解還原原始文字</strong>。"
+      ],
+      [
+        "聚光標註與步驟。",
+        "用「<strong>紅框（4）</strong>」圈出重點、「<strong>箭頭（5）</strong>」指向目標、「<strong>步驟（6）</strong>」點擊自動放置 ① ② ③ 遞增徽章；誤刪或剛按「清空」皆可用「<strong>復原（Ctrl+Z）</strong>」與「<strong>重做（Ctrl+Y）</strong>」來回切換。"
+      ],
+      [
+        "美化與極速匯出。",
+        "提供 <strong>8 組背景</strong>（含真正 Alpha 透明 PNG）、留白／圓角／陰影滑桿與 macOS 標題列。按 <strong>Ctrl+C / ⌘C</strong> 直接複製圖片，或點「<strong>下載 PNG</strong>」／「<strong>分享</strong>」。"
+      ],
+      [
+        "100% 本機隱私。",
+        "所有影像處理皆 <strong>100% 在瀏覽器本機完成</strong>，絕不上傳任何伺服器並自動剝離 <strong>EXIF / GPS</strong>。可隨時一鍵切換「<strong>視窗美化</strong>」與「<strong>原圖純打碼</strong>」。"
+      ]
+    ],
+    "presetTitle": "快捷版型",
+    "presetPolished": "視窗美化",
+    "presetRaw": "原圖純打碼",
+    "strengthNextHint": "套用於新塗抹",
+    "localNote": "100% 本機處理 · 真像素覆寫 · 自動清除 EXIF"
   },
   "zh-CN": {
     "appTitle": "截图美化打码",
@@ -751,12 +791,32 @@ const uiMessages = {
       "transparent": "透明背景"
     },
     "helpHtml": [
-      ["粘贴与导入。", "支持 <strong>Ctrl+V / ⌘V</strong> 粘贴剪贴板截图、拖放图片到画布或点击“<strong>导入</strong>”选文件。载入时通过干净 Canvas 重绘，<strong>自动剥离 EXIF / GPS 元数据</strong>。"],
-      ["防还原真像素打码。", "选择“<strong>马赛克（1）</strong>”、“<strong>模糊（2）</strong>”或“<strong>黑块（3）</strong>”在敏感区域拖动。导出时直接覆写底层像素（非 CSS 遮罩层），<strong>无法反解还原</strong>。"],
-      ["聚光标注与步骤。", "用“<strong>红框（4）</strong>”框出重点、“<strong>箭头（5）</strong>”指向目标、“<strong>步骤（6）</strong>”放置 ① ② ③ 徽章；可用“<strong>撤销（Ctrl+Z）</strong>”与“<strong>重做（Ctrl+Y）</strong>”随时切换。"],
-      ["美化与极速导出。", "提供 <strong>8 组背景</strong>（含 Alpha 透明 PNG）、留白／圆角／阴影滑块及 macOS 标题栏。按 <strong>Ctrl+C / ⌘C</strong> 复制图片或点击“<strong>导出 PNG</strong>”／“<strong>分享</strong>”。"],
-      ["隐私与 Beta 说明。", "所有图像处理均 <strong>100% 在浏览器本地完成</strong>，绝不上传服务器。当前 <strong>v002 · Beta</strong> 已支持完整 18 语界面，待手机实机验证后正式转正。"]
-    ]
+      [
+        "粘贴与导入。",
+        "支持 <strong>Ctrl+V / ⌘V</strong> 粘贴剪贴板截图、拖放图片到画布或点击“<strong>导入</strong>”选文件。载入时通过干净 Canvas 重绘，<strong>自动剥离 EXIF / GPS 元数据</strong>。"
+      ],
+      [
+        "防还原真像素打码。",
+        "选择“<strong>马赛克（1）</strong>”、“<strong>模糊（2）</strong>”或“<strong>黑块（3）</strong>”在敏感区域拖动。导出时直接覆写底层像素（非 CSS 遮罩层），<strong>无法反解还原</strong>。"
+      ],
+      [
+        "聚光标注与步骤。",
+        "用“<strong>红框（4）</strong>”框出重点、“<strong>箭头（5）</strong>”指向目标、“<strong>步骤（6）</strong>”放置 ① ② ③ 徽章；可用“<strong>撤销（Ctrl+Z）</strong>”与“<strong>重做（Ctrl+Y）</strong>”随时切换。"
+      ],
+      [
+        "美化与极速导出。",
+        "提供 <strong>8 组背景</strong>（含 Alpha 透明 PNG）、留白／圆角／阴影滑块及 macOS 标题栏。按 <strong>Ctrl+C / ⌘C</strong> 复制图片或点击“<strong>导出 PNG</strong>”／“<strong>分享</strong>”。"
+      ],
+      [
+        "100% 本地隐私。",
+        "所有图像处理均 <strong>100% 在浏览器本地完成</strong>，绝不上传服务器并自动剥离 <strong>EXIF / GPS</strong>。可随时一键切换“<strong>窗口美化</strong>”与“<strong>原图纯打码</strong>”。"
+      ]
+    ],
+    "presetTitle": "快捷版式",
+    "presetPolished": "窗口美化",
+    "presetRaw": "原图纯打码",
+    "strengthNextHint": "应用于新涂抹",
+    "localNote": "100% 本地处理 · 真像素覆写 · 自动清除 EXIF"
   },
   "ja": {
     "appTitle": "スクショ補正・モザイク",
@@ -822,12 +882,32 @@ const uiMessages = {
       "transparent": "透過背景"
     },
     "helpHtml": [
-      ["貼付と読込。", "<strong>Ctrl+V / ⌘V</strong> 貼付、ドラッグ＆ドロップ、または「<strong>読込</strong>」で画像を追加。ローカル Canvas に再描画し、<strong>EXIF/GPS を自動削除</strong>します。"],
-      ["復元不能な黒塗り。", "<strong>モザイク (1)</strong>・<strong>ぼかし (2)</strong>・<strong>黒塗り (3)</strong> を選んでドラッグ。CSS ではなく画素自体を上書きするため、出力 PNG から元の文字は復元できません。"],
-      ["注釈ツール。", "<strong>赤枠 (4)</strong>・<strong>矢印 (5)</strong>・連番の <strong>番号 (6)</strong>（① ② ③）に対応。消去後も <strong>戻す (Ctrl+Z)</strong>・<strong>やり直す (Ctrl+Y)</strong> が使えます。"],
-      ["美化と共有。", "透過 PNG を含む <strong>8 種類の背景</strong>、余白・角丸・影、macOS バーを調整可能。<strong>Ctrl+C / ⌘C</strong> でコピー、または <strong>PNG 保存</strong>／<strong>共有</strong>。"],
-      ["プライバシーと Beta。", "処理は <strong>100% ブラウザ内</strong>で完結し、画像は一切送信されません。<strong>v002 · Beta</strong> は全 18 言語 UI に対応済みで、実機確認後に正式版へ移行予定です。"]
-    ]
+      [
+        "貼付と読込。",
+        "<strong>Ctrl+V / ⌘V</strong> 貼付、ドラッグ＆ドロップ、または「<strong>読込</strong>」で画像を追加。ローカル Canvas に再描画し、<strong>EXIF/GPS を自動削除</strong>します。"
+      ],
+      [
+        "復元不能な黒塗り。",
+        "<strong>モザイク (1)</strong>・<strong>ぼかし (2)</strong>・<strong>黒塗り (3)</strong> を選んでドラッグ。CSS ではなく画素自体を上書きするため、出力 PNG から元の文字は復元できません。"
+      ],
+      [
+        "注釈ツール。",
+        "<strong>赤枠 (4)</strong>・<strong>矢印 (5)</strong>・連番の <strong>番号 (6)</strong>（① ② ③）に対応。消去後も <strong>戻す (Ctrl+Z)</strong>・<strong>やり直す (Ctrl+Y)</strong> が使えます。"
+      ],
+      [
+        "美化と共有。",
+        "透過 PNG を含む <strong>8 種類の背景</strong>、余白・角丸・影、macOS バーを調整可能。<strong>Ctrl+C / ⌘C</strong> でコピー、または <strong>PNG 保存</strong>／<strong>共有</strong>。"
+      ],
+      [
+        "100% ローカル処理。",
+        "すべての処理は <strong>ブラウザ内で完結</strong> し、画像は一切送信されません。<strong>EXIF / GPS</strong> も自動削除され、「<strong>装飾フレーム</strong>」と「<strong>原寸モザイク</strong>」をワンタップで切替できます。"
+      ]
+    ],
+    "presetTitle": "クイック切替",
+    "presetPolished": "装飾フレーム",
+    "presetRaw": "原寸モザイク",
+    "strengthNextHint": "次の描画に適用",
+    "localNote": "100% ローカル処理 · 画素上書き · EXIF 自動削除"
   },
   "ko": {
     "appTitle": "스크린샷 보정·모자이크",
@@ -893,12 +973,32 @@ const uiMessages = {
       "transparent": "투명 배경"
     },
     "helpHtml": [
-      ["붙여넣기 및 불러오기.", "<strong>Ctrl+V / ⌘V</strong> 붙여넣기, 드래그 앤 드롭, 또는 <strong>불러오기</strong>를 사용하세요. 로컬 Canvas에 다시 그려 <strong>EXIF/GPS를 자동 삭제</strong>합니다."],
-      ["복원 불가 픽셀 가림.", "<strong>모자이크 (1)</strong>, <strong>흐림 (2)</strong>, <strong>검은 가림 (3)</strong>으로 드래그하세요. CSS가 아닌 픽셀 자체를 덮어써 원본 텍스트를 복원할 수 없습니다."],
-      ["강조 표시와 단계.", "<strong>강조 상자 (4)</strong>, <strong>화살표 (5)</strong>, 자동 번호 <strong>단계 (6)</strong>(① ② ③)를 지원하며 <strong>실행 취소 (Ctrl+Z)</strong>와 <strong>다시 실행 (Ctrl+Y)</strong>을 언제든 쓸 수 있습니다."],
-      ["보정 및 내보내기.", "투명 PNG 포함 <strong>8가지 배경</strong>과 여백/둥글기/그림자, macOS 바를 조절하고 <strong>Ctrl+C / ⌘C</strong> 복사 또는 <strong>PNG 저장</strong> / <strong>공유</strong>하세요."],
-      ["개인정보 및 Beta 안내.", "모든 처리는 <strong>100% 브라우저 내부</strong>에서 이뤄지며 업로드되지 않습니다. <strong>v002 · Beta</strong>는 18개 언어 UI를 지원하며 실기기 검증 후 정식 전환됩니다."]
-    ]
+      [
+        "붙여넣기 및 불러오기.",
+        "<strong>Ctrl+V / ⌘V</strong> 붙여넣기, 드래그 앤 드롭, 또는 <strong>불러오기</strong>를 사용하세요. 로컬 Canvas에 다시 그려 <strong>EXIF/GPS를 자동 삭제</strong>합니다."
+      ],
+      [
+        "복원 불가 픽셀 가림.",
+        "<strong>모자이크 (1)</strong>, <strong>흐림 (2)</strong>, <strong>검은 가림 (3)</strong>으로 드래그하세요. CSS가 아닌 픽셀 자체를 덮어써 원본 텍스트를 복원할 수 없습니다."
+      ],
+      [
+        "강조 표시와 단계.",
+        "<strong>강조 상자 (4)</strong>, <strong>화살표 (5)</strong>, 자동 번호 <strong>단계 (6)</strong>(① ② ③)를 지원하며 <strong>실행 취소 (Ctrl+Z)</strong>와 <strong>다시 실행 (Ctrl+Y)</strong>을 언제든 쓸 수 있습니다."
+      ],
+      [
+        "보정 및 내보내기.",
+        "투명 PNG 포함 <strong>8가지 배경</strong>과 여백/둥글기/그림자, macOS 바를 조절하고 <strong>Ctrl+C / ⌘C</strong> 복사 또는 <strong>PNG 저장</strong> / <strong>공유</strong>하세요."
+      ],
+      [
+        "100% 로컬 개인정보 보호.",
+        "모든 작업은 <strong>브라우저 로컬에서 처리</strong>되며 이미지가 업로드되지 않고 <strong>EXIF / GPS</strong>가 자동 제거됩니다. <strong>프레임 꾸미기</strong>와 <strong>원본 가리기</strong>를 한 번에 전환하세요."
+      ]
+    ],
+    "presetTitle": "빠른 레이아웃",
+    "presetPolished": "프레임 꾸미기",
+    "presetRaw": "원본 가리기",
+    "strengthNextHint": "다음 칠하기에 적용",
+    "localNote": "100% 로컬 처리 · 픽셀 덮어쓰기 · EXIF 자동 삭제"
   },
   "es": {
     "appTitle": "SnapPolish Capturas",
@@ -964,12 +1064,32 @@ const uiMessages = {
       "transparent": "Transparente"
     },
     "helpHtml": [
-      ["Importar y pegar.", "Pulsa <strong>Ctrl+V / ⌘V</strong>, arrastra una imagen o haz clic en <strong>Importar</strong>. Se redibuja en un Canvas local para <strong>eliminar EXIF/GPS automáticamente</strong>."],
-      ["Censura irreversible.", "Elige <strong>Mosaico (1)</strong>, <strong>Difum. (2)</strong> o <strong>Negro (3)</strong>. Los píxeles se sobrescriben destructivamente (sin capas CSS), impidiendo recuperar el texto."],
-      ["Anotaciones destacadas.", "Usa <strong>Marco (4)</strong>, <strong>Flecha (5)</strong> y <strong>Paso (6)</strong> (① ② ③). Usa <strong>Deshacer (Ctrl+Z)</strong> o <strong>Rehacer (Ctrl+Y)</strong> en cualquier momento."],
-      ["Exportar y compartir.", "Elige entre <strong>8 fondos</strong> (incluido PNG transparente), ajusta márgenes y barra macOS. Pulsa <strong>Ctrl+C / ⌘C</strong> o usa <strong>Exportar PNG</strong> / <strong>Compartir</strong>."],
-      ["Privacidad y Beta.", "Todo ocurre <strong>100% en tu navegador</strong> sin subir imágenes. Esta versión <strong>v002 · Beta</strong> incluye interfaz completa en 18 idiomas a la espera de prueba móvil real."]
-    ]
+      [
+        "Importar y pegar.",
+        "Pulsa <strong>Ctrl+V / ⌘V</strong>, arrastra una imagen o haz clic en <strong>Importar</strong>. Se redibuja en un Canvas local para <strong>eliminar EXIF/GPS automáticamente</strong>."
+      ],
+      [
+        "Censura irreversible.",
+        "Elige <strong>Mosaico (1)</strong>, <strong>Difum. (2)</strong> o <strong>Negro (3)</strong>. Los píxeles se sobrescriben destructivamente (sin capas CSS), impidiendo recuperar el texto."
+      ],
+      [
+        "Anotaciones destacadas.",
+        "Usa <strong>Marco (4)</strong>, <strong>Flecha (5)</strong> y <strong>Paso (6)</strong> (① ② ③). Usa <strong>Deshacer (Ctrl+Z)</strong> o <strong>Rehacer (Ctrl+Y)</strong> en cualquier momento."
+      ],
+      [
+        "Exportar y compartir.",
+        "Elige entre <strong>8 fondos</strong> (incluido PNG transparente), ajusta márgenes y barra macOS. Pulsa <strong>Ctrl+C / ⌘C</strong> o usa <strong>Exportar PNG</strong> / <strong>Compartir</strong>."
+      ],
+      [
+        "Privacidad 100% local.",
+        "Todo se ejecuta <strong>100% en tu navegador</strong> sin subir imágenes y eliminando <strong>EXIF/GPS</strong> automáticamente. Cambia entre <strong>Con marco</strong> y <strong>Solo censura</strong> con un clic."
+      ]
+    ],
+    "presetTitle": "Diseño rápido",
+    "presetPolished": "Con marco",
+    "presetRaw": "Solo censura",
+    "strengthNextHint": "Siguiente trazo",
+    "localNote": "100% local · Sobrescritura real · Sin EXIF"
   },
   "pt": {
     "appTitle": "SnapPolish Capturas",
@@ -1035,12 +1155,32 @@ const uiMessages = {
       "transparent": "Transparente"
     },
     "helpHtml": [
-      ["Importar e colar.", "Use <strong>Ctrl+V / ⌘V</strong>, arraste a imagem ou clique em <strong>Importar</strong>. Ela é redesenhada em um Canvas local para <strong>remover EXIF/GPS automaticamente</strong>."],
-      ["Censura irreversível.", "Escolha <strong>Mosaico (1)</strong>, <strong>Desfoque (2)</strong> ou <strong>Preto (3)</strong>. Os pixels são sobrescritos diretamente (sem camadas CSS), impedindo recuperação."],
-      ["Destaques e passos.", "Use <strong>Caixa (4)</strong>, <strong>Seta (5)</strong> e <strong>Passo (6)</strong> (① ② ③). Pressione <strong>Desfazer (Ctrl+Z)</strong> ou <strong>Refazer (Ctrl+Y)</strong> quando quiser."],
-      ["Exportar e compartilhar.", "Escolha entre <strong>8 fundos</strong> (incluindo PNG transparente), ajuste margens e barra macOS. Use <strong>Ctrl+C / ⌘C</strong> ou <strong>Exportar PNG</strong> / <strong>Compartilhar</strong>."],
-      ["Privacidade e Beta.", "Tudo roda <strong>100% no seu navegador</strong> sem uploads. A versão <strong>v002 · Beta</strong> traz 18 idiomas completos enquanto aguarda testes em celular real."]
-    ]
+      [
+        "Importar e colar.",
+        "Use <strong>Ctrl+V / ⌘V</strong>, arraste a imagem ou clique em <strong>Importar</strong>. Ela é redesenhada em um Canvas local para <strong>remover EXIF/GPS automaticamente</strong>."
+      ],
+      [
+        "Censura irreversível.",
+        "Escolha <strong>Mosaico (1)</strong>, <strong>Desfoque (2)</strong> ou <strong>Preto (3)</strong>. Os pixels são sobrescritos diretamente (sem camadas CSS), impedindo recuperação."
+      ],
+      [
+        "Destaques e passos.",
+        "Use <strong>Caixa (4)</strong>, <strong>Seta (5)</strong> e <strong>Passo (6)</strong> (① ② ③). Pressione <strong>Desfazer (Ctrl+Z)</strong> ou <strong>Refazer (Ctrl+Y)</strong> quando quiser."
+      ],
+      [
+        "Exportar e compartilhar.",
+        "Escolha entre <strong>8 fundos</strong> (incluindo PNG transparente), ajuste margens e barra macOS. Use <strong>Ctrl+C / ⌘C</strong> ou <strong>Exportar PNG</strong> / <strong>Compartilhar</strong>."
+      ],
+      [
+        "Privacidade 100% local.",
+        "Tudo roda <strong>100% no seu navegador</strong> sem enviar imagens e removendo <strong>EXIF/GPS</strong> automaticamente. Alterne entre <strong>Com moldura</strong> e <strong>Só censura</strong> com um clique."
+      ]
+    ],
+    "presetTitle": "Layout rápido",
+    "presetPolished": "Com moldura",
+    "presetRaw": "Só censura",
+    "strengthNextHint": "Próximo traço",
+    "localNote": "100% local · Sobrescrita real · EXIF removido"
   },
   "fr": {
     "appTitle": "SnapPolish Captures",
@@ -1106,12 +1246,32 @@ const uiMessages = {
       "transparent": "Transparent"
     },
     "helpHtml": [
-      ["Importer et coller.", "Appuyez sur <strong>Ctrl+V / ⌘V</strong>, glissez une image ou cliquez sur <strong>Importer</strong>. Elle est redessinée dans un Canvas local pour <strong>supprimer EXIF/GPS</strong>."],
-      ["Masquage irréversible.", "Choisissez <strong>Mosaïque (1)</strong>, <strong>Flou (2)</strong> ou <strong>Noir (3)</strong>. Les pixels sont définitivement écrasés (aucune couche CSS)."],
-      ["Annotations.", "Utilisez <strong>Cadre (4)</strong>, <strong>Flèche (5)</strong> et <strong>Étape (6)</strong> (① ② ③). <strong>Annuler (Ctrl+Z)</strong> et <strong>Rétablir (Ctrl+Y)</strong> fonctionnent à tout moment."],
-      ["Export et partage.", "Choisissez parmi <strong>8 fonds</strong> (dont PNG transparent), ajustez marges et barre macOS. <strong>Ctrl+C / ⌘C</strong> ou <strong>Exporter PNG</strong> / <strong>Partager</strong>."],
-      ["Confidentialité et Beta.", "Tout tourne <strong>100 % dans votre navigateur</strong> sans envoi. <strong>v002 · Beta</strong> prend en charge 18 langues en attendant les tests mobiles physiques."]
-    ]
+      [
+        "Importer et coller.",
+        "Appuyez sur <strong>Ctrl+V / ⌘V</strong>, glissez une image ou cliquez sur <strong>Importer</strong>. Elle est redessinée dans un Canvas local pour <strong>supprimer EXIF/GPS</strong>."
+      ],
+      [
+        "Masquage irréversible.",
+        "Choisissez <strong>Mosaïque (1)</strong>, <strong>Flou (2)</strong> ou <strong>Noir (3)</strong>. Les pixels sont définitivement écrasés (aucune couche CSS)."
+      ],
+      [
+        "Annotations.",
+        "Utilisez <strong>Cadre (4)</strong>, <strong>Flèche (5)</strong> et <strong>Étape (6)</strong> (① ② ③). <strong>Annuler (Ctrl+Z)</strong> et <strong>Rétablir (Ctrl+Y)</strong> fonctionnent à tout moment."
+      ],
+      [
+        "Export et partage.",
+        "Choisissez parmi <strong>8 fonds</strong> (dont PNG transparent), ajustez marges et barre macOS. <strong>Ctrl+C / ⌘C</strong> ou <strong>Exporter PNG</strong> / <strong>Partager</strong>."
+      ],
+      [
+        "Confidentialité 100% locale.",
+        "Tout s’exécute <strong>100% dans votre navigateur</strong> sans aucun envoi et supprime automatiquement les métadonnées <strong>EXIF/GPS</strong>. Basculez entre <strong>Encadré</strong> et <strong>Brut</strong> en un clic."
+      ]
+    ],
+    "presetTitle": "Mise en page",
+    "presetPolished": "Encadré",
+    "presetRaw": "Brut",
+    "strengthNextHint": "Prochain tracé",
+    "localNote": "100% local · Écrasement réel · EXIF supprimés"
   },
   "de": {
     "appTitle": "SnapPolish Screenshots",
@@ -1177,12 +1337,32 @@ const uiMessages = {
       "transparent": "Transparent"
     },
     "helpHtml": [
-      ["Import & Einfügen.", "Mit <strong>Ctrl+V / ⌘V</strong> einfügen, Bild ablegen oder <strong>Import</strong> klicken. Durch lokales Canvas-Neuzeichnen werden <strong>EXIF/GPS automatisch entfernt</strong>."],
-      ["Echte Schwärzung.", "Wähle <strong>Mosaik (1)</strong>, <strong>Unscharf (2)</strong> oder <strong>Schwarz (3)</strong>. Pixel werden direkt überschrieben (kein CSS-Overlay) und sind nicht wiederherstellbar."],
-      ["Markierungen.", "Nutze <strong>Rahmen (4)</strong>, <strong>Pfeil (5)</strong> und <strong>Schritt (6)</strong> (① ② ③). <strong>Rückgängig (Ctrl+Z)</strong> und <strong>Wiederholen (Ctrl+Y)</strong> jederzeit verfügbar."],
-      ["Export & Teilen.", "Wähle aus <strong>8 Hintergründen</strong> (inkl. transparentem PNG), passe Abstände und macOS-Leiste an. <strong>Ctrl+C / ⌘C</strong> oder <strong>PNG laden</strong> / <strong>Teilen</strong>."],
-      ["Datenschutz & Beta.", "Alles läuft <strong>100 % im Browser</strong> ohne Upload. <strong>v002 · Beta</strong> bietet 18 Sprachen; vor der Freigabe folgt der reale Mobiltest."]
-    ]
+      [
+        "Import & Einfügen.",
+        "Mit <strong>Ctrl+V / ⌘V</strong> einfügen, Bild ablegen oder <strong>Import</strong> klicken. Durch lokales Canvas-Neuzeichnen werden <strong>EXIF/GPS automatisch entfernt</strong>."
+      ],
+      [
+        "Echte Schwärzung.",
+        "Wähle <strong>Mosaik (1)</strong>, <strong>Unscharf (2)</strong> oder <strong>Schwarz (3)</strong>. Pixel werden direkt überschrieben (kein CSS-Overlay) und sind nicht wiederherstellbar."
+      ],
+      [
+        "Markierungen.",
+        "Nutze <strong>Rahmen (4)</strong>, <strong>Pfeil (5)</strong> und <strong>Schritt (6)</strong> (① ② ③). <strong>Rückgängig (Ctrl+Z)</strong> und <strong>Wiederholen (Ctrl+Y)</strong> jederzeit verfügbar."
+      ],
+      [
+        "Export & Teilen.",
+        "Wähle aus <strong>8 Hintergründen</strong> (inkl. transparentem PNG), passe Abstände und macOS-Leiste an. <strong>Ctrl+C / ⌘C</strong> oder <strong>PNG laden</strong> / <strong>Teilen</strong>."
+      ],
+      [
+        "100% lokaler Datenschutz.",
+        "Alles läuft <strong>100% im Browser</strong> ohne Bildupload und entfernt <strong>EXIF/GPS</strong> automatisch. Wechsle jederzeit zwischen <strong>Mit Rahmen</strong> und <strong>Nur Zensur</strong>."
+      ]
+    ],
+    "presetTitle": "Schnelllayout",
+    "presetPolished": "Mit Rahmen",
+    "presetRaw": "Nur Zensur",
+    "strengthNextHint": "Nächster Zug",
+    "localNote": "100% lokal · Echte Pixel-Überschreibung · Ohne EXIF"
   },
   "it": {
     "appTitle": "SnapPolish Screenshot",
@@ -1248,12 +1428,32 @@ const uiMessages = {
       "transparent": "Trasparente"
     },
     "helpHtml": [
-      ["Importa e incolla.", "Premi <strong>Ctrl+V / ⌘V</strong>, trascina l’immagine o clicca <strong>Importa</strong>. Viene ridisegnata su Canvas locale per <strong>rimuovere EXIF/GPS</strong>."],
-      ["Oscuramento irreversibile.", "Scegli <strong>Mosaico (1)</strong>, <strong>Sfoca (2)</strong> o <strong>Nero (3)</strong>. I pixel vengono sovrascritti direttamente senza livelli CSS reversibili."],
-      ["Evidenziazioni.", "Usa <strong>Riquadro (4)</strong>, <strong>Freccia (5)</strong> e <strong>Passo (6)</strong> (① ② ③). Disponibili <strong>Annulla (Ctrl+Z)</strong> e <strong>Ripeti (Ctrl+Y)</strong>."],
-      ["Esporta e condividi.", "Scegli tra <strong>8 sfondi</strong> (incluso PNG trasparente), regola margini e barra macOS. Usa <strong>Ctrl+C / ⌘C</strong> o <strong>Esporta PNG</strong> / <strong>Condividi</strong>."],
-      ["Privacy e Beta.", "Tutto resta <strong>100% nel browser</strong> senza caricamenti. <strong>v002 · Beta</strong> supporta 18 lingue in attesa dei test su telefono reale."]
-    ]
+      [
+        "Importa e incolla.",
+        "Premi <strong>Ctrl+V / ⌘V</strong>, trascina l’immagine o clicca <strong>Importa</strong>. Viene ridisegnata su Canvas locale per <strong>rimuovere EXIF/GPS</strong>."
+      ],
+      [
+        "Oscuramento irreversibile.",
+        "Scegli <strong>Mosaico (1)</strong>, <strong>Sfoca (2)</strong> o <strong>Nero (3)</strong>. I pixel vengono sovrascritti direttamente senza livelli CSS reversibili."
+      ],
+      [
+        "Evidenziazioni.",
+        "Usa <strong>Riquadro (4)</strong>, <strong>Freccia (5)</strong> e <strong>Passo (6)</strong> (① ② ③). Disponibili <strong>Annulla (Ctrl+Z)</strong> e <strong>Ripeti (Ctrl+Y)</strong>."
+      ],
+      [
+        "Esporta e condividi.",
+        "Scegli tra <strong>8 sfondi</strong> (incluso PNG trasparente), regola margini e barra macOS. Usa <strong>Ctrl+C / ⌘C</strong> o <strong>Esporta PNG</strong> / <strong>Condividi</strong>."
+      ],
+      [
+        "Privacy 100% locale.",
+        "Tutto avviene <strong>100% nel browser</strong> senza caricare immagini e rimuovendo <strong>EXIF/GPS</strong> in automatico. Passa da <strong>Con cornice</strong> a <strong>Solo censura</strong> con un clic."
+      ]
+    ],
+    "presetTitle": "Layout rapido",
+    "presetPolished": "Con cornice",
+    "presetRaw": "Solo censura",
+    "strengthNextHint": "Prossimo tratto",
+    "localNote": "100% locale · Sovrascrittura reale · Senza EXIF"
   },
   "ru": {
     "appTitle": "Скриншоты и размытие",
@@ -1319,12 +1519,32 @@ const uiMessages = {
       "transparent": "Прозрачный"
     },
     "helpHtml": [
-      ["Импорт и вставка.", "Нажмите <strong>Ctrl+V / ⌘V</strong>, перетащите файл или нажмите <strong>Импорт</strong>. Перерисовка на Canvas <strong>удаляет EXIF/GPS</strong>."],
-      ["Необратимое скрытие.", "Выберите <strong>Мозаика (1)</strong>, <strong>Размытие (2)</strong> или <strong>Чёрный (3)</strong>. Пиксели перезаписываются напрямую без обратимых слоёв CSS."],
-      ["Акценты и шаги.", "Используйте <strong>Рамка (4)</strong>, <strong>Стрелка (5)</strong> и <strong>Шаг (6)</strong> (① ② ③). Доступны <strong>Отменить (Ctrl+Z)</strong> и <strong>Повторить (Ctrl+Y)</strong>."],
-      ["Экспорт.", "Выберите из <strong>8 фонов</strong> (включая прозрачный PNG), настройте отступы и панель macOS. <strong>Ctrl+C / ⌘C</strong> или <strong>PNG</strong> / <strong>Поделиться</strong>."],
-      ["Приватность и Beta.", "Всё работает <strong>100% в браузере</strong>. В <strong>v002 · Beta</strong> готовы все 18 языков; ожидается проверка на смартфоне."]
-    ]
+      [
+        "Импорт и вставка.",
+        "Нажмите <strong>Ctrl+V / ⌘V</strong>, перетащите файл или нажмите <strong>Импорт</strong>. Перерисовка на Canvas <strong>удаляет EXIF/GPS</strong>."
+      ],
+      [
+        "Необратимое скрытие.",
+        "Выберите <strong>Мозаика (1)</strong>, <strong>Размытие (2)</strong> или <strong>Чёрный (3)</strong>. Пиксели перезаписываются напрямую без обратимых слоёв CSS."
+      ],
+      [
+        "Акценты и шаги.",
+        "Используйте <strong>Рамка (4)</strong>, <strong>Стрелка (5)</strong> и <strong>Шаг (6)</strong> (① ② ③). Доступны <strong>Отменить (Ctrl+Z)</strong> и <strong>Повторить (Ctrl+Y)</strong>."
+      ],
+      [
+        "Экспорт.",
+        "Выберите из <strong>8 фонов</strong> (включая прозрачный PNG), настройте отступы и панель macOS. <strong>Ctrl+C / ⌘C</strong> или <strong>PNG</strong> / <strong>Поделиться</strong>."
+      ],
+      [
+        "100% локальная приватность.",
+        "Обработка выполняется <strong>100% в браузере</strong> без загрузки на сервер и с автоудалением <strong>EXIF/GPS</strong>. Переключайте <strong>С рамкой</strong> и <strong>Без рамки</strong> в один клик."
+      ]
+    ],
+    "presetTitle": "Быстрый стиль",
+    "presetPolished": "С рамкой",
+    "presetRaw": "Без рамки",
+    "strengthNextHint": "След. штрих",
+    "localNote": "100% локально · Перезапись пикселей · Без EXIF"
   },
   "tr": {
     "appTitle": "SnapPolish Ekran Görüntüsü",
@@ -1390,12 +1610,32 @@ const uiMessages = {
       "transparent": "Şeffaf"
     },
     "helpHtml": [
-      ["İçe aktar ve yapıştır.", "<strong>Ctrl+V / ⌘V</strong> ile yapıştırın, sürükleyin veya <strong>İçe aktar</strong>’a tıklayın. Yerel Canvas yeniden çizimi <strong>EXIF/GPS verilerini siler</strong>."],
-      ["Kalıcı gizleme.", "<strong>Mozaik (1)</strong>, <strong>Bulanık (2)</strong> veya <strong>Siyah (3)</strong> seçin. Pikseller CSS katmanı değil doğrudan Canvas üzerinde ezilir."],
-      ["Vurgular.", "<strong>Kutu (4)</strong>, <strong>Ok (5)</strong> ve <strong>Adım (6)</strong> (① ② ③) kullanın. <strong>Geri al (Ctrl+Z)</strong> ve <strong>Yinele (Ctrl+Y)</strong> her zaman çalışır."],
-      ["Dışa aktar.", "Şeffaf PNG dahil <strong>8 arka plan</strong>, boşluk ve macOS çubuğu ayarlayın. <strong>Ctrl+C / ⌘C</strong> veya <strong>PNG indir</strong> / <strong>Paylaş</strong>."],
-      ["Gizlilik ve Beta.", "Her şey <strong>%100 tarayıcıda</strong> işlenir. <strong>v002 · Beta</strong> 18 dili destekler; gerçek mobil test sonrası kararlı sürüme geçecektir."]
-    ]
+      [
+        "İçe aktar ve yapıştır.",
+        "<strong>Ctrl+V / ⌘V</strong> ile yapıştırın, sürükleyin veya <strong>İçe aktar</strong>’a tıklayın. Yerel Canvas yeniden çizimi <strong>EXIF/GPS verilerini siler</strong>."
+      ],
+      [
+        "Kalıcı gizleme.",
+        "<strong>Mozaik (1)</strong>, <strong>Bulanık (2)</strong> veya <strong>Siyah (3)</strong> seçin. Pikseller CSS katmanı değil doğrudan Canvas üzerinde ezilir."
+      ],
+      [
+        "Vurgular.",
+        "<strong>Kutu (4)</strong>, <strong>Ok (5)</strong> ve <strong>Adım (6)</strong> (① ② ③) kullanın. <strong>Geri al (Ctrl+Z)</strong> ve <strong>Yinele (Ctrl+Y)</strong> her zaman çalışır."
+      ],
+      [
+        "Dışa aktar.",
+        "Şeffaf PNG dahil <strong>8 arka plan</strong>, boşluk ve macOS çubuğu ayarlayın. <strong>Ctrl+C / ⌘C</strong> veya <strong>PNG indir</strong> / <strong>Paylaş</strong>."
+      ],
+      [
+        "%100 Yerel Gizlilik.",
+        "Her şey <strong>%100 tarayıcınızda</strong> çalışır; görüntü yüklenmez ve <strong>EXIF/GPS</strong> otomatik temizlenir. <strong>Çerçeveli</strong> ve <strong>Sade Sansür</strong> arasında tek tıkla geçin."
+      ]
+    ],
+    "presetTitle": "Hızlı Düzen",
+    "presetPolished": "Çerçeveli",
+    "presetRaw": "Sade Sansür",
+    "strengthNextHint": "Sonraki çizim",
+    "localNote": "100% yerel · Gerçek piksel yazma · EXIF temiz"
   },
   "ar": {
     "appTitle": "تحرير وإخفاء لقطات الشاشة",
@@ -1461,12 +1701,32 @@ const uiMessages = {
       "transparent": "شفاف"
     },
     "helpHtml": [
-      ["الاستيراد واللصق.", "اضغط <strong>Ctrl+V / ⌘V</strong> أو اسحب صورة أو انقر <strong>استيراد</strong>. تُعاد رسمها محليًا لـ<strong>حذف EXIF/GPS تلقائيًا</strong>."],
-      ["إخفاء غير قابل للعكس.", "اختر <strong>فسيفساء (1)</strong> أو <strong>تمويه (2)</strong> أو <strong>تعتيم (3)</strong>. تُستبدل البكسلات مباشرة دون طبقات CSS."],
-      ["العلامات والخطوات.", "استخدم <strong>إطار (4)</strong> و<strong>سهم (5)</strong> و<strong>خطوة (6)</strong> (① ② ③) مع <strong>تراجع (Ctrl+Z)</strong> و<strong>إعادة (Ctrl+Y)</strong>."],
-      ["التصدير والمشاركة.", "اختر من <strong>8 خلفيات</strong> (بما فيها PNG شفاف) واضبط الهوامش وشريط macOS ثم استخدم <strong>Ctrl+C</strong> أو <strong>تصدير PNG</strong>."],
-      ["الخصوصية وBeta.", "كل المعالجة <strong>داخل متصفحك 100%</strong> بلا رفع. يدعم <strong>v002 · Beta</strong> جميع اللغات الـ18 بانتظار اختبار الهاتف الفعلي."]
-    ]
+      [
+        "الاستيراد واللصق.",
+        "اضغط <strong>Ctrl+V / ⌘V</strong> أو اسحب صورة أو انقر <strong>استيراد</strong>. تُعاد رسمها محليًا لـ<strong>حذف EXIF/GPS تلقائيًا</strong>."
+      ],
+      [
+        "إخفاء غير قابل للعكس.",
+        "اختر <strong>فسيفساء (1)</strong> أو <strong>تمويه (2)</strong> أو <strong>تعتيم (3)</strong>. تُستبدل البكسلات مباشرة دون طبقات CSS."
+      ],
+      [
+        "العلامات والخطوات.",
+        "استخدم <strong>إطار (4)</strong> و<strong>سهم (5)</strong> و<strong>خطوة (6)</strong> (① ② ③) مع <strong>تراجع (Ctrl+Z)</strong> و<strong>إعادة (Ctrl+Y)</strong>."
+      ],
+      [
+        "التصدير والمشاركة.",
+        "اختر من <strong>8 خلفيات</strong> (بما فيها PNG شفاف) واضبط الهوامش وشريط macOS ثم استخدم <strong>Ctrl+C</strong> أو <strong>تصدير PNG</strong>."
+      ],
+      [
+        "خصوصية محلية 100%.",
+        "يعمل كل شيء <strong>100% داخل متصفحك</strong> دون رفع أي صور مع حذف <strong>EXIF/GPS</strong> تلقائياً. بدّل بين <strong>بإطار</strong> و<strong>تعتيم فقط</strong> بنقرة واحدة."
+      ]
+    ],
+    "presetTitle": "تخطيط سريع",
+    "presetPolished": "بإطار",
+    "presetRaw": "تعتيم فقط",
+    "strengthNextHint": "للسحبة القادمة",
+    "localNote": "100% محلي · كتابة فوقية للبكسلات · حذف EXIF"
   },
   "hi": {
     "appTitle": "स्क्रीनशॉट संपादन और धुंधला",
@@ -1532,12 +1792,32 @@ const uiMessages = {
       "transparent": "पारदर्शी"
     },
     "helpHtml": [
-      ["आयात और पेस्ट।", "<strong>Ctrl+V / ⌘V</strong> दबाएँ, इमेज ड्रॉप करें या <strong>आयात</strong> चुनें। लोकल Canvas दोबारा बनाकर <strong>EXIF/GPS स्वतः हटाता है</strong>।"],
-      ["स्थायी गोपनीयता।", "<strong>मोज़ेक (1)</strong>, <strong>धुंधला (2)</strong> या <strong>काला (3)</strong> चुनें। पिक्सेल सीधे बदले जाते हैं, इसलिए मूल टेक्स्ट वापस नहीं मिल सकता।"],
-      ["निशान और चरण।", "<strong>बॉक्स (4)</strong>, <strong>तीर (5)</strong> और <strong>चरण (6)</strong> (① ② ③) का उपयोग करें। <strong>पूर्ववत (Ctrl+Z)</strong> व <strong>दोहराएँ (Ctrl+Y)</strong> हमेशा काम करते हैं।"],
-      ["निर्यात और शेयर।", "पारदर्शी PNG सहित <strong>8 पृष्ठभूमि</strong> चुनें। <strong>Ctrl+C / ⌘C</strong> या <strong>PNG सहेजें</strong> / <strong>शेयर</strong> करें।"],
-      ["गोपनीयता व Beta।", "सब कुछ <strong>100% ब्राउज़र में</strong> होता है। <strong>v002 · Beta</strong> में सभी 18 भाषाएँ शामिल हैं; मोबाइल परीक्षण के बाद स्थिर होगा।"]
-    ]
+      [
+        "आयात और पेस्ट।",
+        "<strong>Ctrl+V / ⌘V</strong> दबाएँ, इमेज ड्रॉप करें या <strong>आयात</strong> चुनें। लोकल Canvas दोबारा बनाकर <strong>EXIF/GPS स्वतः हटाता है</strong>।"
+      ],
+      [
+        "स्थायी गोपनीयता।",
+        "<strong>मोज़ेक (1)</strong>, <strong>धुंधला (2)</strong> या <strong>काला (3)</strong> चुनें। पिक्सेल सीधे बदले जाते हैं, इसलिए मूल टेक्स्ट वापस नहीं मिल सकता।"
+      ],
+      [
+        "निशान और चरण।",
+        "<strong>बॉक्स (4)</strong>, <strong>तीर (5)</strong> और <strong>चरण (6)</strong> (① ② ③) का उपयोग करें। <strong>पूर्ववत (Ctrl+Z)</strong> व <strong>दोहराएँ (Ctrl+Y)</strong> हमेशा काम करते हैं।"
+      ],
+      [
+        "निर्यात और शेयर।",
+        "पारदर्शी PNG सहित <strong>8 पृष्ठभूमि</strong> चुनें। <strong>Ctrl+C / ⌘C</strong> या <strong>PNG सहेजें</strong> / <strong>शेयर</strong> करें।"
+      ],
+      [
+        "100% लोकल गोपनीयता।",
+        "सब कुछ <strong>100% आपके ब्राउज़र में</strong> चलता है, बिना अपलोड के <strong>EXIF/GPS</strong> अपने आप हट जाता है। कभी भी <strong>फ़्रेम सहित</strong> और <strong>केवल ब्लर</strong> के बीच स्विच करें।"
+      ]
+    ],
+    "presetTitle": "त्वरित लेआउट",
+    "presetPolished": "फ़्रेम सहित",
+    "presetRaw": "केवल ब्लर",
+    "strengthNextHint": "अगले स्ट्रोक पर",
+    "localNote": "100% लोकल · पिक्सेल ओवरराइट · EXIF हटाया गया"
   },
   "bn": {
     "appTitle": "স্ক্রিনশট সাজানো ও ঝাপসা",
@@ -1603,12 +1883,32 @@ const uiMessages = {
       "transparent": "স্বচ্ছ"
     },
     "helpHtml": [
-      ["পেস্ট ও আমদানি।", "<strong>Ctrl+V / ⌘V</strong>, ড্র্যাগ বা <strong>আনুন</strong> চাপুন। লোকাল Canvas-এ আঁকার সময় <strong>EXIF/GPS স্বয়ংক্রিয়ভাবে মুছে যায়</strong>।"],
-      ["স্থায়ী গোপনীয়তা।", "<strong>মোজাইক (1)</strong>, <strong>ঝাপসা (2)</strong> বা <strong>কালো (3)</strong> ব্যবহার করুন। মূল পিক্সেল বদলে যায় বলে লেখা পুনরুদ্ধার করা যায় না।"],
-      ["চিহ্ন ও ধাপ।", "<strong>বক্স (4)</strong>, <strong>তীর (5)</strong> এবং <strong>ধাপ (6)</strong> (① ② ③) ব্যবহার করুন। <strong>পূর্বাবস্থা (Ctrl+Z)</strong> ও <strong>পুনরায় (Ctrl+Y)</strong> সবসময় কাজ করে।"],
-      ["রপ্তানি ও শেয়ার।", "স্বচ্ছ PNG সহ <strong>৮টি পটভূমি</strong> বেছে নিন। <strong>Ctrl+C / ⌘C</strong> বা <strong>PNG সেভ</strong> / <strong>শেয়ার</strong> করুন।"],
-      ["গোপনীয়তা ও Beta।", "সব কাজ <strong>১০০% ব্রাউজারে</strong> হয়। <strong>v002 · Beta</strong> এখন ১৮টি ভাষায় প্রস্তুত; ফোনে যাচাই শেষে পূর্ণ সংস্করণ হবে।"]
-    ]
+      [
+        "পেস্ট ও আমদানি।",
+        "<strong>Ctrl+V / ⌘V</strong>, ড্র্যাগ বা <strong>আনুন</strong> চাপুন। লোকাল Canvas-এ আঁকার সময় <strong>EXIF/GPS স্বয়ংক্রিয়ভাবে মুছে যায়</strong>।"
+      ],
+      [
+        "স্থায়ী গোপনীয়তা।",
+        "<strong>মোজাইক (1)</strong>, <strong>ঝাপসা (2)</strong> বা <strong>কালো (3)</strong> ব্যবহার করুন। মূল পিক্সেল বদলে যায় বলে লেখা পুনরুদ্ধার করা যায় না।"
+      ],
+      [
+        "চিহ্ন ও ধাপ।",
+        "<strong>বক্স (4)</strong>, <strong>তীর (5)</strong> এবং <strong>ধাপ (6)</strong> (① ② ③) ব্যবহার করুন। <strong>পূর্বাবস্থা (Ctrl+Z)</strong> ও <strong>পুনরায় (Ctrl+Y)</strong> সবসময় কাজ করে।"
+      ],
+      [
+        "রপ্তানি ও শেয়ার।",
+        "স্বচ্ছ PNG সহ <strong>৮টি পটভূমি</strong> বেছে নিন। <strong>Ctrl+C / ⌘C</strong> বা <strong>PNG সেভ</strong> / <strong>শেয়ার</strong> করুন।"
+      ],
+      [
+        "100% লোকাল গোপনীয়তা।",
+        "সবকিছু <strong>100% আপনার ব্রাউজারে</strong> চলে, ছবি আপলোড ছাড়াই <strong>EXIF/GPS</strong> স্বয়ংক্রিয়ভাবে মুছে যায়। যেকোনো সময় <strong>ফ্রেমসহ</strong> ও <strong>শুধু সেন্সর</strong> বদলান।"
+      ]
+    ],
+    "presetTitle": "দ্রুত লেআউট",
+    "presetPolished": "ফ্রেমসহ",
+    "presetRaw": "শুধু সেন্সর",
+    "strengthNextHint": "পরবর্তী টানে",
+    "localNote": "100% লোকাল · পিক্সেল ওভাররাইট · EXIF মুক্ত"
   },
   "id": {
     "appTitle": "SnapPolish Tangkapan Layar",
@@ -1674,12 +1974,32 @@ const uiMessages = {
       "transparent": "Transparan"
     },
     "helpHtml": [
-      ["Impor & Tempel.", "Tekan <strong>Ctrl+V / ⌘V</strong>, seret gambar, atau klik <strong>Impor</strong>. Digambar ulang di Canvas lokal sehingga <strong>EXIF/GPS otomatis terhapus</strong>."],
-      ["Sensor permanen.", "Pilih <strong>Mosaik (1)</strong>, <strong>Buram (2)</strong>, atau <strong>Hitam (3)</strong>. Piksel ditimpa langsung tanpa lapisan CSS."],
-      ["Sorotan & langkah.", "Gunakan <strong>Kotak (4)</strong>, <strong>Panah (5)</strong>, dan <strong>Langkah (6)</strong> (① ② ③). Tersedia <strong>Urungkan (Ctrl+Z)</strong> & <strong>Ulangi (Ctrl+Y)</strong>."],
-      ["Ekspor & bagikan.", "Pilih <strong>8 latar</strong> (termasuk PNG transparan), atur jarak & bilah macOS. <strong>Ctrl+C / ⌘C</strong> atau <strong>Ekspor PNG</strong> / <strong>Bagikan</strong>."],
-      ["Privasi & Beta.", "Semuanya berjalan <strong>100% di peramban</strong>. <strong>v002 · Beta</strong> sudah lengkap 18 bahasa menunggu uji ponsel fisik."]
-    ]
+      [
+        "Impor & Tempel.",
+        "Tekan <strong>Ctrl+V / ⌘V</strong>, seret gambar, atau klik <strong>Impor</strong>. Digambar ulang di Canvas lokal sehingga <strong>EXIF/GPS otomatis terhapus</strong>."
+      ],
+      [
+        "Sensor permanen.",
+        "Pilih <strong>Mosaik (1)</strong>, <strong>Buram (2)</strong>, atau <strong>Hitam (3)</strong>. Piksel ditimpa langsung tanpa lapisan CSS."
+      ],
+      [
+        "Sorotan & langkah.",
+        "Gunakan <strong>Kotak (4)</strong>, <strong>Panah (5)</strong>, dan <strong>Langkah (6)</strong> (① ② ③). Tersedia <strong>Urungkan (Ctrl+Z)</strong> & <strong>Ulangi (Ctrl+Y)</strong>."
+      ],
+      [
+        "Ekspor & bagikan.",
+        "Pilih <strong>8 latar</strong> (termasuk PNG transparan), atur jarak & bilah macOS. <strong>Ctrl+C / ⌘C</strong> atau <strong>Ekspor PNG</strong> / <strong>Bagikan</strong>."
+      ],
+      [
+        "Privasi 100% Lokal.",
+        "Semua berjalan <strong>100% di browser Anda</strong> tanpa unggah gambar dan <strong>EXIF/GPS</strong> dihapus otomatis. Beralih antara <strong>Berbingkai</strong> dan <strong>Sensor Saja</strong> sekali klik."
+      ]
+    ],
+    "presetTitle": "Tata Letak Cepat",
+    "presetPolished": "Berbingkai",
+    "presetRaw": "Sensor Saja",
+    "strengthNextHint": "Goresan berikutnya",
+    "localNote": "100% lokal · Timpa piksel asli · EXIF dihapus"
   },
   "vi": {
     "appTitle": "Làm đẹp & che ảnh màn hình",
@@ -1745,12 +2065,32 @@ const uiMessages = {
       "transparent": "Trong suốt"
     },
     "helpHtml": [
-      ["Nhập & dán.", "Nhấn <strong>Ctrl+V / ⌘V</strong>, kéo thả ảnh hoặc bấm <strong>Nhập ảnh</strong>. Ảnh được vẽ lại cục bộ để <strong>tự động xóa EXIF/GPS</strong>."],
-      ["Che vĩnh viễn.", "Chọn <strong>Mosaic (1)</strong>, <strong>Làm mờ (2)</strong> hoặc <strong>Che đen (3)</strong>. Điểm ảnh bị ghi đè trực tiếp, không thể khôi phục."],
-      ["Chú thích & bước.", "Dùng <strong>Khung (4)</strong>, <strong>Mũi tên (5)</strong> và <strong>Bước (6)</strong> (① ② ③). Hỗ trợ <strong>Hoàn tác (Ctrl+Z)</strong> và <strong>Làm lại (Ctrl+Y)</strong>."],
-      ["Xuất & chia sẻ.", "Chọn <strong>8 nền</strong> (gồm PNG trong suốt), chỉnh lề & thanh macOS. Bấm <strong>Ctrl+C / ⌘C</strong> hoặc <strong>Xuất PNG</strong> / <strong>Chia sẻ</strong>."],
-      ["Riêng tư & Beta.", "Mọi xử lý diễn ra <strong>100% trên trình duyệt</strong>. <strong>v002 · Beta</strong> đã hỗ trợ đủ 18 ngôn ngữ, chờ kiểm thử trên điện thoại thật."]
-    ]
+      [
+        "Nhập & dán.",
+        "Nhấn <strong>Ctrl+V / ⌘V</strong>, kéo thả ảnh hoặc bấm <strong>Nhập ảnh</strong>. Ảnh được vẽ lại cục bộ để <strong>tự động xóa EXIF/GPS</strong>."
+      ],
+      [
+        "Che vĩnh viễn.",
+        "Chọn <strong>Mosaic (1)</strong>, <strong>Làm mờ (2)</strong> hoặc <strong>Che đen (3)</strong>. Điểm ảnh bị ghi đè trực tiếp, không thể khôi phục."
+      ],
+      [
+        "Chú thích & bước.",
+        "Dùng <strong>Khung (4)</strong>, <strong>Mũi tên (5)</strong> và <strong>Bước (6)</strong> (① ② ③). Hỗ trợ <strong>Hoàn tác (Ctrl+Z)</strong> và <strong>Làm lại (Ctrl+Y)</strong>."
+      ],
+      [
+        "Xuất & chia sẻ.",
+        "Chọn <strong>8 nền</strong> (gồm PNG trong suốt), chỉnh lề & thanh macOS. Bấm <strong>Ctrl+C / ⌘C</strong> hoặc <strong>Xuất PNG</strong> / <strong>Chia sẻ</strong>."
+      ],
+      [
+        "Quyền riêng tư 100% cục bộ.",
+        "Mọi thứ chạy <strong>100% trong trình duyệt</strong>, không tải ảnh lên máy chủ và tự động xóa <strong>EXIF/GPS</strong>. Chuyển đổi nhanh giữa <strong>Có khung</strong> và <strong>Chỉ che ảnh</strong>."
+      ]
+    ],
+    "presetTitle": "Bố cục nhanh",
+    "presetPolished": "Có khung",
+    "presetRaw": "Chỉ che ảnh",
+    "strengthNextHint": "Nét tiếp theo",
+    "localNote": "100% cục bộ · Ghi đè pixel thật · Đã xóa EXIF"
   },
   "th": {
     "appTitle": "ตกแต่งและเบลอภาพหน้าจอ",
@@ -1816,12 +2156,32 @@ const uiMessages = {
       "transparent": "โปร่งใส"
     },
     "helpHtml": [
-      ["นำเข้าและวาง", "กด <strong>Ctrl+V / ⌘V</strong> ลากวางรูป หรือคลิก <strong>นำเข้า</strong> ระบบวาดใหม่บน Canvas ในเครื่องเพื่อ <strong>ลบ EXIF/GPS อัตโนมัติ</strong>"],
-      ["ปิดบังถาวร", "เลือก <strong>โมเสก (1)</strong>, <strong>เบลอ (2)</strong> หรือ <strong>ทึบดำ (3)</strong> พิกเซลถูกเขียนทับจริง ไม่ใช่เลเยอร์ CSS"],
-      ["เน้นจุดและลำดับ", "ใช้ <strong>กรอบ (4)</strong>, <strong>ลูกศร (5)</strong> และ <strong>ลำดับ (6)</strong> (① ② ③) พร้อม <strong>เลิกทำ (Ctrl+Z)</strong> และ <strong>ทำซ้ำ (Ctrl+Y)</strong>"],
-      ["ส่งออกและแชร์", "เลือก <strong>8 พื้นหลัง</strong> (รวม PNG โปร่งใส) ปรับขอบและแถบ macOS ใช้ <strong>Ctrl+C / ⌘C</strong> หรือ <strong>ส่งออก PNG</strong> / <strong>แชร์</strong>"],
-      ["ความเป็นส่วนตัวและ Beta", "ทุกอย่างทำงาน <strong>100% ในเบราว์เซอร์</strong> <strong>v002 · Beta</strong> รองรับครบ 18 ภาษาแล้ว รอทดสอบบนมือถือจริงก่อนเปิดรุ่นเต็ม"]
-    ]
+      [
+        "นำเข้าและวาง",
+        "กด <strong>Ctrl+V / ⌘V</strong> ลากวางรูป หรือคลิก <strong>นำเข้า</strong> ระบบวาดใหม่บน Canvas ในเครื่องเพื่อ <strong>ลบ EXIF/GPS อัตโนมัติ</strong>"
+      ],
+      [
+        "ปิดบังถาวร",
+        "เลือก <strong>โมเสก (1)</strong>, <strong>เบลอ (2)</strong> หรือ <strong>ทึบดำ (3)</strong> พิกเซลถูกเขียนทับจริง ไม่ใช่เลเยอร์ CSS"
+      ],
+      [
+        "เน้นจุดและลำดับ",
+        "ใช้ <strong>กรอบ (4)</strong>, <strong>ลูกศร (5)</strong> และ <strong>ลำดับ (6)</strong> (① ② ③) พร้อม <strong>เลิกทำ (Ctrl+Z)</strong> และ <strong>ทำซ้ำ (Ctrl+Y)</strong>"
+      ],
+      [
+        "ส่งออกและแชร์",
+        "เลือก <strong>8 พื้นหลัง</strong> (รวม PNG โปร่งใส) ปรับขอบและแถบ macOS ใช้ <strong>Ctrl+C / ⌘C</strong> หรือ <strong>ส่งออก PNG</strong> / <strong>แชร์</strong>"
+      ],
+      [
+        "ความเป็นส่วนตัว 100% ในเครื่อง",
+        "ทุกอย่างทำงาน <strong>100% ในเบราว์เซอร์</strong> ไม่อัปโหลดภาพและลบ <strong>EXIF/GPS</strong> อัตโนมัติ สลับระหว่าง <strong>ใส่กรอบสวย</strong> และ <strong>ปิดบังล้วน</strong> ได้ในคลิกเดียว"
+      ]
+    ],
+    "presetTitle": "เค้าโครงด่วน",
+    "presetPolished": "ใส่กรอบสวย",
+    "presetRaw": "ปิดบังล้วน",
+    "strengthNextHint": "ใช้กับครั้งถัดไป",
+    "localNote": "100% ในเครื่อง · เขียนทับพิกเซลจริง · ลบ EXIF"
   }
 };
 

@@ -162,31 +162,76 @@ const btnShareLink = el('btnShareLink');
 const btnDownload = el('btnDownload');
 const btnResetDemo = el('btnResetDemo');
 const toolHintText = el('toolHintText');
-const statRedacts = el('statRedacts');
-const statMarks = el('statMarks');
-const statSize = el('statSize');
+const strengthSection = el('strengthSection');
+const presetPolished = el('presetPolished');
+const presetRaw = el('presetRaw');
 const toastContainer = el('toastContainer');
 const helpContent = el('helpContent');
 
-// Offscreen source & working canvases
+// Offscreen source & working canvases (workCanvas cached until redaction ops change)
 const sourceCanvas = document.createElement('canvas');
 const sourceCtx = sourceCanvas.getContext('2d');
 const workCanvas = document.createElement('canvas');
 const workCtx = workCanvas.getContext('2d');
+let redactedDirty = true;
+
+let lastPolishedPrefs = {
+  padding: state.padding || DEFAULT_PREFS.padding,
+  radius: state.radius || DEFAULT_PREFS.radius,
+  shadow: state.shadow || DEFAULT_PREFS.shadow,
+  macosFrame: state.macosFrame
+};
+
+function canShareImageFile() {
+  try {
+    if (typeof navigator === 'undefined' || typeof navigator.canShare !== 'function' || typeof File === 'undefined') {
+      return false;
+    }
+    const probe = new File([new Uint8Array([137, 80, 78, 71])], 'probe.png', { type: 'image/png' });
+    return navigator.canShare({ files: [probe] });
+  } catch {
+    return false;
+  }
+}
+
+btnShare.hidden = !canShareImageFile();
 
 let toastFadeTimer = null;
-function showToast(msg) {
+let toastHideTimer = null;
+function showToast(msg, action = null) {
   if (toastFadeTimer) clearTimeout(toastFadeTimer);
+  if (toastHideTimer) clearTimeout(toastHideTimer);
   toastContainer.replaceChildren();
   const node = document.createElement('div');
   node.className = 'toast';
-  node.textContent = msg;
+  const span = document.createElement('span');
+  span.textContent = msg;
+  node.appendChild(span);
+  if (action && action.label && typeof action.onClick === 'function') {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'toast-action-btn';
+    btn.textContent = action.label;
+    btn.addEventListener('click', () => {
+      action.onClick();
+      if (toastFadeTimer) clearTimeout(toastFadeTimer);
+      if (toastHideTimer) clearTimeout(toastHideTimer);
+      node.remove();
+      try { if (toastContainer.hidePopover) toastContainer.hidePopover(); } catch {}
+    });
+    node.appendChild(btn);
+  }
   toastContainer.appendChild(node);
+  try { if (toastContainer.showPopover) toastContainer.showPopover(); } catch {}
+  const duration = action ? 3600 : 1800;
   toastFadeTimer = setTimeout(() => {
     node.style.opacity = '0';
     node.style.transform = 'translateY(-6px)';
-    setTimeout(() => node.remove(), 220);
-  }, 1800);
+    toastHideTimer = setTimeout(() => {
+      node.remove();
+      try { if (toastContainer.hidePopover) toastContainer.hidePopover(); } catch {}
+    }, 220);
+  }, duration);
 }
 
 function roundRectPath(ctx, x, y, w, h, r) {
@@ -457,6 +502,7 @@ function buildDemoScreenshot() {
   ctx.fillStyle = 'rgba(165, 180, 252, 0.78)';
   ctx.font = '500 11.5px system-ui, sans-serif';
   ctx.fillText('Tip: Drag over the yellow API key to redact →', rx + 18, ry + 340);
+  redactedDirty = true;
 }
 
 // Irreversible pixel-level mosaic overwrite (no CSS filter or reversible overlay).
@@ -612,6 +658,26 @@ function drawArrow(ctx, x1, y1, x2, y2, isPreview = false) {
   ctx.restore();
 }
 
+// Rebuild cached redacted working canvas only when source or redaction ops change.
+function rebuildRedactedLayer() {
+  const imgW = sourceCanvas.width;
+  const imgH = sourceCanvas.height;
+  if (workCanvas.width !== imgW || workCanvas.height !== imgH) {
+    workCanvas.width = imgW;
+    workCanvas.height = imgH;
+  } else {
+    workCtx.clearRect(0, 0, imgW, imgH);
+  }
+  workCtx.drawImage(sourceCanvas, 0, 0);
+
+  for (const op of state.ops) {
+    if (op.type === 'mosaic') applyPixelMosaic(workCtx, op.x, op.y, op.w, op.h, op.strength);
+    else if (op.type === 'blur') applyPixelBlur(workCtx, op.x, op.y, op.w, op.h, op.strength);
+    else if (op.type === 'solid') applyPixelSolid(workCtx, op.x, op.y, op.w, op.h);
+  }
+  redactedDirty = false;
+}
+
 function render(options = { forExport: false }) {
   const imgW = sourceCanvas.width;
   const imgH = sourceCanvas.height;
@@ -653,17 +719,8 @@ function render(options = { forExport: false }) {
     }
   }
 
-  // 2. Redacted working copy (true pixel overwrite)
-  workCanvas.width = imgW;
-  workCanvas.height = imgH;
-  workCtx.clearRect(0, 0, imgW, imgH);
-  workCtx.drawImage(sourceCanvas, 0, 0);
-
-  for (const op of state.ops) {
-    if (op.type === 'mosaic') applyPixelMosaic(workCtx, op.x, op.y, op.w, op.h, op.strength);
-    else if (op.type === 'blur') applyPixelBlur(workCtx, op.x, op.y, op.w, op.h, op.strength);
-    else if (op.type === 'solid') applyPixelSolid(workCtx, op.x, op.y, op.w, op.h);
-  }
+  // 2. Redacted working copy (cached true pixel overwrite)
+  if (redactedDirty) rebuildRedactedLayer();
 
   // 3. Card shadow
   const cardX = pad;
@@ -810,17 +867,11 @@ function render(options = { forExport: false }) {
   }
   ctx.restore();
 
-  if (!options.forExport) updateStats(totalW, totalH);
+  if (!options.forExport) updateHistoryButtons();
   return targetCanvas;
 }
 
-function updateStats(w, h) {
-  const ui = getUi();
-  const redacts = state.ops.filter(o => o.type === 'mosaic' || o.type === 'blur' || o.type === 'solid').length;
-  const marks = state.ops.filter(o => o.type === 'box' || o.type === 'arrow' || o.type === 'step').length;
-  statRedacts.textContent = `${ui.statRedacts}: ${redacts}`;
-  statMarks.textContent = `${ui.statMarks}: ${marks}`;
-  statSize.textContent = `${w}×${h}`;
+function updateHistoryButtons() {
   btnUndo.disabled = state.undoStack.length === 0;
   btnRedo.disabled = state.redoStack.length === 0;
   btnClearOps.disabled = state.ops.length === 0;
@@ -887,6 +938,9 @@ function finishDrag() {
     if (w >= 6 && h >= 6) {
       pushUndoSnapshot();
       state.ops.push({ type: state.tool, x, y, w, h, strength: state.strength });
+      if (state.tool === 'mosaic' || state.tool === 'blur' || state.tool === 'solid') {
+        redactedDirty = true;
+      }
     }
   }
   render();
@@ -916,6 +970,7 @@ function loadImageFromBlob(blob) {
     state.undoStack = [];
     state.redoStack = [];
     state.hasCustomImage = true;
+    redactedDirty = true;
     render();
     showToast(getUi().toastLoaded);
   };
@@ -1059,7 +1114,7 @@ async function shareToolLink() {
   }
 }
 
-async function shareOutputOrLink() {
+async function shareOutputImage() {
   try {
     const exp = render({ forExport: true });
     const blob = await canvasToBlob(exp);
@@ -1071,13 +1126,14 @@ async function shareOutputOrLink() {
         return;
       }
     }
+    showToast(getUi().toastShareFailed);
   } catch (err) {
     if (err && err.name === 'AbortError') return;
+    showToast(getUi().toastShareFailed);
   }
-  await shareToolLink();
 }
 
-btnShare.addEventListener('click', shareOutputOrLink);
+btnShare.addEventListener('click', shareOutputImage);
 btnShareLink.addEventListener('click', shareToolLink);
 
 function selectTool(toolName) {
@@ -1087,6 +1143,7 @@ function selectTool(toolName) {
     btn.classList.toggle('active', active);
     btn.setAttribute('aria-pressed', active ? 'true' : 'false');
   });
+  strengthSection.hidden = !(toolName === 'mosaic' || toolName === 'blur');
   mainCanvas.style.cursor = toolName === 'step' ? 'pointer' : 'crosshair';
   updateToolHint();
 }
@@ -1113,6 +1170,7 @@ function performUndo() {
   state.redoStack.push(cloneOps(state.ops));
   state.ops = state.undoStack.pop();
   renumberSteps();
+  redactedDirty = true;
   render();
 }
 
@@ -1121,6 +1179,7 @@ function performRedo() {
   state.undoStack.push(cloneOps(state.ops));
   state.ops = state.redoStack.pop();
   renumberSteps();
+  redactedDirty = true;
   render();
 }
 
@@ -1131,8 +1190,10 @@ btnClearOps.addEventListener('click', () => {
   if (state.ops.length > 0) {
     pushUndoSnapshot();
     state.ops = [];
+    redactedDirty = true;
     render();
-    showToast(getUi().toastCleared);
+    const ui = getUi();
+    showToast(ui.toastCleared, { label: ui.undo, onClick: performUndo });
   }
 });
 
@@ -1177,6 +1238,18 @@ function buildSwatches() {
   bgNameLabel.textContent = ui.gradNames[current.id] || current.id;
 }
 
+function isRawMode() {
+  return state.padding === 0 && state.radius === 0 && state.shadow === 0 && !state.macosFrame;
+}
+
+function syncPresetButtons() {
+  const raw = isRawMode();
+  presetRaw.classList.toggle('active', raw);
+  presetRaw.setAttribute('aria-pressed', raw ? 'true' : 'false');
+  presetPolished.classList.toggle('active', !raw);
+  presetPolished.setAttribute('aria-pressed', !raw ? 'true' : 'false');
+}
+
 function syncControlsFromState() {
   rangeStrength.value = String(state.strength);
   valStrength.textContent = `${state.strength}px`;
@@ -1190,7 +1263,36 @@ function syncControlsFromState() {
   switchMacos.classList.toggle('on', state.macosFrame);
   windowTitleInput.style.display = state.macosFrame ? 'block' : 'none';
   windowTitleInput.value = state.windowTitle;
+  syncPresetButtons();
 }
+
+presetPolished.addEventListener('click', () => {
+  if (!isRawMode()) return;
+  state.padding = lastPolishedPrefs.padding || DEFAULT_PREFS.padding;
+  state.radius = lastPolishedPrefs.radius || DEFAULT_PREFS.radius;
+  state.shadow = lastPolishedPrefs.shadow || DEFAULT_PREFS.shadow;
+  state.macosFrame = lastPolishedPrefs.macosFrame ?? DEFAULT_PREFS.macosFrame;
+  syncControlsFromState();
+  savePrefs();
+  render();
+});
+
+presetRaw.addEventListener('click', () => {
+  if (isRawMode()) return;
+  lastPolishedPrefs = {
+    padding: state.padding,
+    radius: state.radius,
+    shadow: state.shadow,
+    macosFrame: state.macosFrame
+  };
+  state.padding = 0;
+  state.radius = 0;
+  state.shadow = 0;
+  state.macosFrame = false;
+  syncControlsFromState();
+  savePrefs();
+  render();
+});
 
 rangeStrength.addEventListener('input', () => {
   state.strength = Number(rangeStrength.value);
@@ -1201,6 +1303,7 @@ rangeStrength.addEventListener('input', () => {
 rangePadding.addEventListener('input', () => {
   state.padding = Number(rangePadding.value);
   valPadding.textContent = `${state.padding}px`;
+  syncPresetButtons();
   savePrefs();
   render();
 });
@@ -1208,6 +1311,7 @@ rangePadding.addEventListener('input', () => {
 rangeRadius.addEventListener('input', () => {
   state.radius = Number(rangeRadius.value);
   valRadius.textContent = `${state.radius}px`;
+  syncPresetButtons();
   savePrefs();
   render();
 });
@@ -1215,6 +1319,7 @@ rangeRadius.addEventListener('input', () => {
 rangeShadow.addEventListener('input', () => {
   state.shadow = Number(rangeShadow.value);
   valShadow.textContent = `${state.shadow}%`;
+  syncPresetButtons();
   savePrefs();
   render();
 });
@@ -1224,6 +1329,7 @@ toggleMacos.addEventListener('click', () => {
   toggleMacos.setAttribute('aria-checked', state.macosFrame ? 'true' : 'false');
   switchMacos.classList.toggle('on', state.macosFrame);
   windowTitleInput.style.display = state.macosFrame ? 'block' : 'none';
+  syncPresetButtons();
   savePrefs();
   render();
 });
@@ -1418,4 +1524,5 @@ window.addEventListener('unhandledrejection', () => { showErrorRecovery(); });
 
 buildDemoScreenshot();
 syncControlsFromState();
+selectTool(state.tool);
 translate();

@@ -5,15 +5,18 @@
 - 核心閉環：開箱預載虛構 SaaS 範例圖 → `Ctrl+V` / 拖曳 / 匯入本地截圖（Canvas 重繪自動剝離 EXIF/GPS）→ 像素級不可逆馬賽克／雙次降採樣模糊／純黑實心色塊 → 紅框、聚光箭頭與自動遞增 ①②③ 步驟徽章（含完整 Undo/Redo 堆疊）→ 8 組漸層（含透明 Alpha）／留白／圓角／陰影／macOS 視窗標題列 → `Ctrl+C` 複製回剪貼簿、下載 PNG 或分享去敏 PNG。
 
 ## 使用者已確認的偏好、專案例外及原因
-- 2026-12-25（`v003 · Beta`）：使用者明確授權依專業判斷全面升級最新 `webapp-kit` 規範（`d6540e5`）、打磨 UI/互動、自動封存舊版 `v002`、執行驗證、本機 `git commit` 並 `git push origin main` 發布 GitHub Pages，留下完整交接與四層知識庫並收尾（不修改 `webApps` 公開清單，由協調者批次同步）。
-- **Beta 評估結論**：維持 `v003 · Beta` 低調標記，待實體手機（iPhone Safari / Android Chrome）完成剪貼簿圖片寫入、Web Share API 檔案分享、頂端安全區與觸控拖曳手感驗收後再轉正。
-- 裝置優先順序：全裝置工具（桌機 1280×800 工作站與快捷鍵 `1~6`/`?`/`Esc`/`Ctrl+Z`/`Ctrl+Y`/`Ctrl+Shift+Z`/`Ctrl+C`/`Ctrl+S`，手機 390×844 上下分割與單指拖曳）。
-- R053 分享歸類：成果產出型，主頁工具列提供分享去敏 PNG / 連結按鈕（`#btnShare`），「？」說明頁頂端亦提供純連結分享鍵（`#btnShareLink`）。
+- 2026-12-26（`v005`）：依 `docs/REVIEW.md`（原評分 78）完成全量自動化修繕 Top 3 與關鍵 Bug：
+  1. **頂列瘦身＋畫布下方浮動工具膠囊**：移除頂列 `#exifBadge` 與 `.brand-tag`、將 `#language` 移入「？」彈窗、把 `.toolbar-capsule` 移至畫布下方並將工具符號升級為統一線寬 SVG（`#btnClearOps` 改垃圾桶圖示＋Toast 附帶一鍵 Undo）、`.tool-btn.active` 改為克制高對比亮底，全頁僅保留 `#btnDownload` 為唯一紫藍主強調鈕，救回 1280×800 筆電單排頂列與手機 `56dvh+` 畫布高度。
+  2. **修復 `#btnShare` 預期落差**：啟動時偵測 `navigator.canShare({ files })`，僅在支援原生檔案分享時顯示主頁 `#btnShare`（不支援的桌機環境隱藏，不再靜默改複製網址）；工具網址分享專留於「？」彈窗 `#btnShareLink`。
+  3. **快取 `workCanvas`＋條件顯示 `#rangeStrength`**：將馬賽克／雙次模糊／純黑覆寫抽為 `rebuildRedactedLayer()` 與 `redactedDirty` 旗標，拖曳預覽與外框滑桿不再重算像素層；`#rangeStrength` 僅在 `mosaic`/`blur` 時顯示並標註「套用於新塗抹」。
+  4. **右欄 80/20 減法＋一鍵快捷版型**：移除重複 `.security-card` 與計數標籤，改提供「視窗美化 / 原圖純打碼」一鍵切換與底部單行靜態本機隱私小字；觸控裝置自動隱藏桌機鍵盤提示；Toast 升級 `popover="manual"` Top Layer（R098）並修復 `tools/smoke.mjs` 過時 `Beta` 檢查，同步補齊 18 語系 `locales.js` 與重建 `offline.html`。
+- 裝置優先順序：全裝置工具（桌機 1280×800 工作站與快捷鍵 `1~6`/`?`/`Esc`/`Ctrl+Z`/`Ctrl+Y`/`Ctrl+Shift+Z`/`Ctrl+C`/`Ctrl+S`，手機 390×844 單排頂列＋`56dvh+` 畫布＋拇指熱區浮動工具列）。
+- R053 分享歸類：成果產出型，主頁 `#btnShare` 依 `navigator.canShare({ files })` 支援度動態顯隱，「？」說明頁頂端提供純連結分享鍵（`#btnShareLink`）。
 
 ## 檔案分工、資料保存、版本與快取機制
 - 核心檔案：`index.html`、`style.css`、`app.js`、`locales.js`、`site.js`、`sw.js`、`download.js`、`versions.js`、`version.js`、`manifest.webmanifest`、`icons/app-*.png`、`offline.html`、`history/index.json`、`history/v001.html`、`history/v002.html`。
 - CI 與測試：`tools/verify.mjs`、`tools/smoke.mjs`、`.github/workflows/verify.yml`。
-- `version.js` 嚴格保持 `const RELEASE = 'v003';`；畫面顯示 `v003 · Beta by TaiOne`。
+- `version.js` 嚴格保持 `const RELEASE = 'v005';`；畫面顯示 `v005 by TaiOne`（`v004` 已轉正移除 Beta）。
 - `localStorage` 只保存語言（`snap-polish.language`）與帶 `schemaVersion: 1` 的外觀偏好（`snap-polish.prefs`），所有讀寫皆包 `try/catch` 且讀到損毀／非物件 JSON 安全降級，絕不保存圖片。
 - `sw.js` 區隔 `browser`（含 `from=webApps` R037 自動查版）與 `manual`（獨立安裝版手動更新）快取。
 
@@ -47,17 +50,17 @@ node tools/preview.mjs
 - 正式網址：`https://peterkuo.github.io/snap-polish/`
 
 ## 如何查核線上版本與本機待發布內容
-- 正式站 `version.js` 應回傳 `const RELEASE = 'v003';`，頁首顯示 `v003 · Beta by TaiOne`。
+- 正式站 `version.js` 應回傳 `const RELEASE = 'v005';`，頁首顯示 `v005 by TaiOne`。
 
 ## 統計、搜尋驗證及索引狀態
 - GoatCounter：`https://taione.goatcounter.com/count?p=/snap-polish/&t=snap-polish`（僅正式站連線可見且非 iframe 觸發一次）。
 
 ## 已測項目與結果、實機待測項目
-- 自動化單元與規範測試（`node --test tools/verify.mjs`）：**20 / 20 PASS**（含新增 R2 靜態規範檢驗與 `history/v002.html` 隔離封存檢驗）。
-- JS 語法檢查（`node --check`）：`app.js`、`site.js`、`download.js`、`versions.js`、`sw.js`、`locales.js`、`tools/smoke.mjs`、`tools/verify.mjs` 全數通過。
-- 無頭 Microsoft Edge CDP 煙霧測試（暫存腳本已刪除）：**全數 PASS**——涵蓋桌面 `1280×800` 全 18 語系零水平溢位與頂列零重疊、手機 `390×844` 4 語系（含阿拉伯文 RTL）零溢位、全部主要互動元素 ≥ 44×44px、`?` 開說明 / `Esc` 關彈窗與取消拖曳、純黑實心色塊 `[0,0,0,255]`、箭頭／步驟／Undo／Redo／Clear 復原、R053 分享 `AbortError` 不誤報＋1.8s Toast 不擠動版面、`schemaVersion: 1` 重整還原＋損毀/`null` JSON 降級、全域錯誤逃生出口、`file://` `offline.html` 啟動與唯一 R042 連結、0 `console.error` / `pageerror` / HTTP≥400。
-- 實機待測：iPhone Safari / Android Chrome 的剪貼簿圖片寫入、Web Share API 檔案分享、頂端安全區清晰度與觸控拖曳打碼手感。
+- 自動化單元與規範測試（`node --test tools/verify.mjs`）：**20 / 20 PASS**（含 18 語系新增鍵值完整度、`offline.html` 離線單檔與 R2 規範檢驗）。
+- 靜態穩定性檢查（`stability-lint.mjs snap-polish`）：**PASS（0 error, 0 warn）**。
+- 無頭瀏覽器煙霧測試（`stability-smoke.mjs snap-polish`）：**PASS（5 / 5 gates）**。
+- 實機待測：iPhone Safari / Android Chrome 的剪貼簿圖片寫入、Web Share API 檔案分享與實體觸控拖曳打碼手感。
 
 ## 已知限制與下一步
-- 本機無安裝 Playwright（`tools/smoke.mjs` 由 GitHub Actions CI 自動安裝 Playwright 執行）。
-- 待協調者批次同步 `webApps` 公開清單至 `v003`，並待實體手機驗收通過後於下一輪評估移除 `Beta` 轉正。
+- 本機無安裝 Playwright（`tools/smoke.mjs` 由 GitHub Actions CI 自動安裝 Playwright 執行；已修復其中過時的 `Beta` 字串斷言）。
+- 已透過 `directory-queue.mjs` 排入公開目錄同步佇列，留待總控統一同步 `webApps` 至 `v005`。
