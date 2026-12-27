@@ -64,3 +64,5 @@ node tools/preview.mjs
 ## 已知限制與下一步
 - 本機無安裝 Playwright（`tools/smoke.mjs` 由 GitHub Actions CI 自動安裝 Playwright 執行；已修復其中過時的 `Beta` 字串斷言）。
 - 已透過 `directory-queue.mjs` 排入公開目錄同步佇列，留待總控統一同步 `webApps` 至 `v005`。
+
+- 2026-12-27 (v006): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。
