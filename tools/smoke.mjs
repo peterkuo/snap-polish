@@ -98,13 +98,20 @@ async function runBrowserSmoke() {
     const page = await ctx.newPage();
     page.on('console', msg => { if (msg.type() === 'error') failures.push(`[flow] console.error: ${msg.text()}`); });
     page.on('pageerror', err => failures.push(`[flow] pageerror: ${err.message}`));
-    await page.addInitScript(() => localStorage.setItem('snap-polish.prefs', '{corrupt-json'));
+    // Seed corruption only on first load; a reload must use the user's new value.
+      await page.addInitScript(() => {
+        if (!sessionStorage.getItem('smoke-seeded')) {
+          localStorage.setItem('snap-polish.prefs', '{corrupt-json');
+          sessionStorage.setItem('smoke-seeded', 'yes');
+        }
+      });
     await page.goto(url, { waitUntil: 'networkidle' });
     await page.keyboard.press('?');
     if (!await page.evaluate(() => document.querySelector('dialog')?.open)) failures.push('[flow] ? did not open help');
     await page.keyboard.press('Escape');
     if (await page.evaluate(() => document.querySelector('dialog')?.open)) failures.push('[flow] Escape did not close help');
-    await page.locator('#rangePadding').fill('80');
+    if (await page.evaluate(() => window.__snapPolishDebug?.().padding) !== 56) failures.push('[flow] corrupt padding did not reset');
+      await page.locator('#rangePadding').fill('80');
     await page.locator('#rangePadding').dispatchEvent('input');
     await page.reload({ waitUntil: 'networkidle' });
     const restoredPad = await page.evaluate(() => window.__snapPolishDebug?.().padding);
